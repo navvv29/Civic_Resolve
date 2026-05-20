@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>State Department — CivicResolve AI</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+
+<body>
+    <button class="mobile-toggle" id="mobile-toggle">☰</button>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="s-icon">🏛️</div>
+                <div>
+                    <h2>CivicResolve</h2><span>State Department</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Strategic Intelligence</div>
+                <a class="nav-item active" href="/dashboard/state"><span class="nav-icon">📊</span> Strategic
+                    Overview</a>
+                <a class="nav-item" href="#" onclick="showTab('stress')"><span class="nav-icon">🌡️</span>
+                    Infrastructure Stress</a>
+                <a class="nav-item" href="#" onclick="showTab('insights')"><span class="nav-icon">💡</span> Weekly
+                    Insights</a>
+                <div class="nav-section-label">Operations</div>
+                <a class="nav-item" href="#" onclick="showTab('departments')"><span class="nav-icon">🏢</span>
+                    Departments</a>
+                <a class="nav-item" href="#" onclick="showTab('fraud')"><span class="nav-icon">🔍</span> Fraud
+                    Detection</a>
+                <a class="nav-item" href="#" onclick="showTab('duplicates')"><span class="nav-icon">📋</span>
+                    Duplicates</a>
+                <a class="nav-item" href="/dashboard/roadmap"><span class="nav-icon">🗺️</span>
+                    Roadmap</a>
+                <div class="nav-section-label">Account</div>
+                <a class="nav-item" onclick="logout()"><span class="nav-icon">🚪</span> Sign Out</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="sidebar-user-avatar">S</div>
+                    <div class="user-details">
+                        <div class="name" id="sidebar-user-name">Department</div>
+                        <div class="role" id="sidebar-user-role">State Department</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1>State Strategic Dashboard</h1>
+                    <p class="subtitle">Strategic planning, infrastructure stress analytics & governance insights</p>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="stats-grid"></div>
+
+            <div id="tab-overview" class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header"><span class="card-title">Sector Distribution</span></div>
+                    <div class="chart-container"><canvas id="chart-sectors"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="card-title">Resolution Pipeline</span></div>
+                    <div class="chart-container"><canvas id="chart-pipeline"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="card-title">Jurisdiction Load</span></div>
+                    <div class="chart-container"><canvas id="chart-jurisdiction"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="card-title">Priority Heatmap</span></div>
+                    <div class="chart-container"><canvas id="chart-heatmap"></canvas></div>
+                </div>
+            </div>
+
+            <div id="tab-stress" class="hidden">
+                <h2 class="mb-2" style="font-size:1.2rem">🌡️ Infrastructure Stress Analysis</h2>
+                <div id="stress-content" class="dashboard-grid"></div>
+            </div>
+
+            <div id="tab-insights" class="hidden">
+                <h2 class="mb-2" style="font-size:1.2rem">💡 Weekly Governance Insights</h2>
+                <div id="insights-content"></div>
+            </div>
+
+            <!-- Departments Section -->
+            <div id="tab-departments" class="hidden">
+                <h2 class="mb-2" style="font-size:1.2rem">🏢 Departments</h2>
+                <div id="dept-cards" class="stats-grid mb-2"></div>
+                <div id="dept-heading" style="display:none">
+                    <h3 class="mb-1" style="font-size:1rem" id="dept-title"></h3>
+                </div>
+                <div id="dept-list" class="complaint-list"></div>
+            </div>
+
+            <!-- Fraud Detection Section -->
+            <div id="tab-fraud" class="hidden">
+                <h2 class="mb-2" style="font-size:1.2rem">🔍 Fraud Detection</h2>
+                <div id="fraud-stats" class="stats-grid mb-2"></div>
+                <div id="fraud-list" class="complaint-list"></div>
+            </div>
+
+            <!-- Duplicates Section -->
+            <div id="tab-duplicates" class="hidden">
+                <h2 class="mb-2" style="font-size:1.2rem">📋 Duplicate Complaints</h2>
+                <div id="duplicate-stats" class="stats-grid mb-2"></div>
+                <div id="duplicates-list" class="complaint-list"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/features.js"></script>
+    <script>
+        let allComplaints = [];
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!requireAuth()) return;
+            initSidebar(getUser());
+            loadState();
+        });
+
+        function showTab(t) {
+            ['overview', 'stress', 'insights', 'departments', 'fraud', 'duplicates'].forEach(x => {
+                const el = document.getElementById('tab-' + x);
+                if (el) el.classList.toggle('hidden', x !== t);
+            });
+            if (t === 'stress') loadStress();
+            if (t === 'insights') loadInsights();
+            if (t === 'fraud') loadFraudReport();
+            if (t === 'duplicates') loadDuplicates();
+            if (t === 'departments') loadDepartments();
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        }
+
+        async function loadState() {
+            try {
+                const [compData, stats] = await Promise.all([
+                    api.get('/api/complaints'),
+                    api.get('/api/analytics/overview')
+                ]);
+                allComplaints = compData.complaints;
+                const s = stats;
+                document.getElementById('stats-grid').innerHTML = `
+                    <div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-info"><h3>${s.total || 0}</h3><p>Total Grievances</p><span class="stat-trend up">+${s.recent_count || 0} this week</span></div></div>
+                    <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><h3>${((s.by_status?.resolved || 0) + (s.by_status?.closed || 0))}</h3><p>Resolved</p></div></div>
+                    <div class="stat-card"><div class="stat-icon red">🚨</div><div class="stat-info"><h3>${s.by_status?.escalated || 0}</h3><p>Escalated</p></div></div>
+                    <div class="stat-card"><div class="stat-icon cyan">🏗️</div><div class="stat-info"><h3>${Object.keys(s.by_category || {}).length}</h3><p>Active Sectors</p></div></div>
+                `;
+                if (s.by_category) drawBarChart('chart-sectors', Object.keys(s.by_category), Object.values(s.by_category), 'Grievances by Sector');
+                if (s.by_status) drawDonutChart('chart-pipeline', Object.keys(s.by_status), Object.values(s.by_status), 'Resolution Pipeline');
+                if (s.by_jurisdiction) drawBarChart('chart-jurisdiction', Object.keys(s.by_jurisdiction), Object.values(s.by_jurisdiction), 'Load by Jurisdiction');
+                if (s.by_priority) drawDonutChart('chart-heatmap', Object.keys(s.by_priority), Object.values(s.by_priority), 'Priority Heatmap');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function loadStress() {
+            const container = document.getElementById('stress-content');
+            try {
+                const stats = await api.get('/api/analytics/overview');
+                const sectors = stats.by_category || {};
+                container.innerHTML = Object.entries(sectors).map(([sector, count]) => {
+                    const severity = count > 10 ? 'critical' : count > 5 ? 'high' : count > 2 ? 'medium' : 'low';
+                    return `<div class="card">
+                        <div class="card-header"><span class="card-title">${sector}</span>${priorityBadge(severity)}</div>
+                        <div class="stat-info"><h3>${count}</h3><p>Active complaints</p></div>
+                        <p class="text-sm text-muted mt-1">Infrastructure stress level: <strong>${severity.toUpperCase()}</strong></p>
+                    </div>`;
+                }).join('');
+            } catch (err) { container.innerHTML = `<p class="text-muted">Error loading data</p>`; }
+        }
+
+        async function loadInsights() {
+            const container = document.getElementById('insights-content');
+            try {
+                const data = await api.get('/api/analytics/trends');
+                container.innerHTML = `
+                    <div class="card mb-2">
+                        <div class="card-header"><span class="card-title">📋 Weekly Intelligence Brief</span></div>
+                        <p class="text-sm">${data.summary || 'No data available.'}</p>
+                        ${data.alerts?.length ? `<div class="mt-2">${data.alerts.map(a => `<div class="badge badge-critical" style="display:block;margin-bottom:0.5rem">${a}</div>`).join('')}</div>` : ''}
+                        <div class="flex gap-2 mt-2">
+                            <div><label class="form-label">Total</label><p style="font-size:1.2rem;font-weight:700">${data.total_complaints || 0}</p></div>
+                            <div><label class="form-label">Resolution Rate</label><p style="font-size:1.2rem;font-weight:700">${data.resolution_rate || '0%'}</p></div>
+                            <div><label class="form-label">Top Sector</label><p style="font-size:1.2rem;font-weight:700">${data.top_sector || '—'}</p></div>
+                            <div><label class="form-label">Critical</label><p style="font-size:1.2rem;font-weight:700;color:var(--danger)">${data.critical_issues || 0}</p></div>
+                        </div>
+                    </div>`;
+            } catch (err) { container.innerHTML = `<p class="text-muted">Error: ${err.message}</p>`; }
+        }
+    </script>
+</body>
+
+</html>

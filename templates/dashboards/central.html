@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central Oversight — CivicResolve AI</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+
+    <head>
+
+    <body>
+        <button class="mobile-toggle" id="mobile-toggle">☰</button>
+        <div class="app-layout">
+            <aside class="sidebar">
+                <div class="sidebar-logo">
+                    <div class="s-icon">🏛️</div>
+                    <div>
+                        <h2>CivicResolve</h2><span>Central Oversight</span>
+                        <div>
+                            <div>
+                                <nav class="sidebar-nav">
+                                    <div class="nav-section-label">National Intelligence</div>
+                                    <a class="nav-item active" href="/dashboard/central"><span
+                                            class="nav-icon">🌐</span> National
+                                        Summary</a>
+                                    <a class="nav-item" href="#" onclick="showTab('policy')"><span
+                                            class="nav-icon">📜</span> Policy
+                                        Intelligence</a>
+                                    <a class="nav-item" href="#" onclick="showTab('comparison')"><span
+                                            class="nav-icon">📊</span>
+                                        Cross-State Analysis</a>
+                                    <div class="nav-section-label">Operations</div>
+                                    <a class="nav-item" href="#" onclick="showTab('departments')"><span
+                                            class="nav-icon">🏢</span>
+                                        Departments</a>
+                                    <a class="nav-item" href="#" onclick="showTab('fraud')"><span
+                                            class="nav-icon">🔍</span> Fraud
+                                        Detection</a>
+                                    <a class="nav-item" href="#" onclick="showTab('duplicates')"><span
+                                            class="nav-icon">📋</span>
+                                        Duplicates</a>
+                                    <a class="nav-item" href="/dashboard/roadmap"><span class="nav-icon">🗺️</span>
+                                        Roadmap</a>
+                                    <a class="nav-item" href="/about"><span class="nav-icon">ℹ️</span> About Model</a>
+                                    <div class="nav-section-label">Account</div>
+                                    <a class="nav-item" onclick="logout()"><span class="nav-icon">🚪</span> Sign Out</a>
+                                </nav>
+                                <div class="sidebar-footer">
+                                    <div class="user-info">
+                                        <div class="user-avatar" id="sidebar-user-avatar">C</div>
+                                        <div class="user-details">
+                                            <div class="name" id="sidebar-user-name">Central</div>
+                                            <div class="role" id="sidebar-user-role">Central Oversight</div>
+                                            <div>
+                                                <div>
+                                                    <div>
+            </aside>
+
+            <main class="main-content">
+                <div class="page-header">
+                    <div>
+                        <h1>National Governance Overview</h1>
+                        <p class="subtitle">National-level summaries, policy intelligence & cross-state comparisons</p>
+                        <div>
+                            <div>
+
+                                <div class="stats-grid" id="stats-grid"></div>
+
+                                <div id="tab-national" class="dashboard-grid">
+                                    <div class="card">
+                                        <div class="card-header"><span class="card-title">National Sector
+                                                Analysis</span></div>
+                                        <div class="chart-container"><canvas id="chart-national"></canvas></div>
+                                        <div>
+                                            <div class="card">
+                                                <div class="card-header"><span class="card-title">Priority
+                                                        Overview</span></div>
+                                                <div class="chart-container"><canvas id="chart-nat-priority"></canvas>
+                                                </div>
+                                                <div>
+                                                    <div>
+
+                                                        <div id="tab-policy" class="hidden">
+                                                            <h2 class="mb-2" style="font-size:1.2rem">📜 Policy
+                                                                Intelligence Briefs</h2>
+                                                            <div id="policy-content"></div>
+                                                            <div>
+
+                                                                <div id="tab-comparison" class="hidden">
+                                                                    <h2 class="mb-2" style="font-size:1.2rem">📊
+                                                                        Cross-State Analysis</h2>
+                                                                    <div id="comparison-content" class="dashboard-grid">
+                                                                    </div>
+                                                                    <div>
+
+                                                                        <!-- Departments Section -->
+                                                                        <div id="tab-departments" class="hidden">
+                                                                            <h2 class="mb-2" style="font-size:1.2rem">🏢
+                                                                                Departments</h2>
+                                                                            <div id="dept-cards"
+                                                                                class="stats-grid mb-2"></div>
+                                                                            <div id="dept-heading" style="display:none">
+                                                                                <h3 class="mb-1" style="font-size:1rem"
+                                                                                    id="dept-title"></h3>
+                                                                                <div>
+                                                                                    <div id="dept-list"
+                                                                                        class="complaint-list"></div>
+                                                                                    <div>
+
+                                                                                        <!-- Fraud Detection Section -->
+                                                                                        <div id="tab-fraud"
+                                                                                            class="hidden">
+                                                                                            <h2 class="mb-2"
+                                                                                                style="font-size:1.2rem">
+                                                                                                🔍 Fraud Detection</h2>
+                                                                                            <div id="fraud-stats"
+                                                                                                class="stats-grid mb-2">
+                                                                                            </div>
+                                                                                            <div id="fraud-list"
+                                                                                                class="complaint-list">
+                                                                                            </div>
+                                                                                            <div>
+
+                                                                                                <!-- Duplicates Section -->
+                                                                                                <div id="tab-duplicates"
+                                                                                                    class="hidden">
+                                                                                                    <h2 class="mb-2"
+                                                                                                        style="font-size:1.2rem">
+                                                                                                        📋 Duplicate
+                                                                                                        Complaints</h2>
+                                                                                                    <div id="duplicate-stats"
+                                                                                                        class="stats-grid mb-2">
+                                                                                                    </div>
+                                                                                                    <div id="duplicates-list"
+                                                                                                        class="complaint-list">
+                                                                                                    </div>
+                                                                                                    <div>
+            </main>
+            <div>
+
+                <script src="/static/js/utils.js"></script>
+                <script src="/static/js/charts.js"></script>
+                <script src="/static/js/features.js"></script>
+                <script>
+                    let allComplaints = [];
+                    document.addEventListener('DOMContentLoaded', () => {
+                        if (!requireAuth()) return;
+                        initSidebar(getUser());
+                        loadNational();
+                    });
+
+                    function showTab(t) {
+                        ['national', 'policy', 'comparison', 'departments', 'fraud', 'duplicates'].forEach(x => {
+                            const el = document.getElementById('tab-' + x);
+                            if (el) el.classList.toggle('hidden', x !== t);
+                        });
+                        if (t === 'policy') loadPolicy();
+                        if (t === 'comparison') loadComparison();
+                        if (t === 'fraud') loadFraudReport();
+                        if (t === 'duplicates') loadDuplicates();
+                        if (t === 'departments') loadDepartments();
+                        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                    }
+
+                    async function loadNational() {
+                        try {
+                            const [compData, stats, trends] = await Promise.all([
+                                api.get('/api/complaints'),
+                                api.get('/api/analytics/overview'),
+                                api.get('/api/analytics/trends')
+                            ]);
+                            allComplaints = compData.complaints;
+                            const s = stats;
+                            const resolved = (s.by_status?.resolved || 0) + (s.by_status?.closed || 0);
+                            const rate = s.total ? ((resolved / s.total) * 100).toFixed(1) : '0';
+
+                            document.getElementById('stats-grid').innerHTML = `
+                    <div class="stat-card"><div class="stat-icon blue">🌐</div><div class="stat-info"><h3>${s.total || 0}</h3><p>National Total</p></div></div>
+                    <div class="stat-card"><div class="stat-icon green">📈</div><div class="stat-info"><h3>${rate}%</h3><p>Resolution Rate</p></div></div>
+                    <div class="stat-card"><div class="stat-icon amber">ðŸ🔗ï¸</div><div class="stat-info"><h3>${Object.keys(s.by_category || {}).length}</h3><p>Active Sectors</p></div></div>
+                    <div class="stat-card"><div class="stat-icon red">🚨</div><div class="stat-info"><h3>${trends.critical_issues || 0}</h3><p>Critical Alerts</p></div></div>
+                `;
+                            if (s.by_category) drawBarChart('chart-national', Object.keys(s.by_category), Object.values(s.by_category), 'National Sector Distribution');
+                            if (s.by_priority) drawDonutChart('chart-nat-priority', Object.keys(s.by_priority), Object.values(s.by_priority), 'National Priority Distribution');
+                        } catch (err) { showToast(err.message, 'error'); }
+                    }
+
+                    async function loadPolicy() {
+                        const container = document.getElementById('policy-content');
+                        try {
+                            const [trends, knowledge] = await Promise.all([
+                                api.get('/api/analytics/trends')
+                    api.get('/api/knowledge')
+                            ]);
+                            let html = `<div class="card mb-2">
+                    <div class="card-header"><span class="card-title">📋 Governance Intelligence Summary</span></div>
+                    <p class="text-sm">${trends.summary || 'No data.'}</p>
+                    ${trends.alerts?.length ? `<div class="mt-1">${trends.alerts.map(a => `<p class="text-sm" style="color:var(--danger)">âš  ${a}</p>`).join('')}</div>` : ''}
+                <div>
+
+                // Group knowledge by sector
+                const grouped = {};
+                (knowledge.knowledge || []).forEach(k => {
+                    if (!grouped[k.sector]) grouped[k.sector] = [];
+                    grouped[k.sector].push(k);
+                });
+
+                html += '<h3 class="mb-1 mt-2" style="font-size:1rem">Active Governance Policies</h3>';
+                html += Object.entries(grouped).map(([sector, entries]) => `
+                                < div class="card mb-1" >
+                                    <div class="card-header"><span class="card-title">${sector}</span><span class="badge badge-medium">${entries.length} policies</span></div>
+                        ${
+                                entries.map(e => `<div class="mb-1">
+                            <p class="text-sm" style="font-weight:600">${e.title}</p>
+                            <p class="text-xs text-muted">${e.content.substring(0, 150)}...</p>
+                            <p class="text-xs text-muted">Source: ${e.source}</p>
+                        </div>`).join('')
+                            }
+                        </div > `).join('')}
+
+                container.innerHTML = html;
+            } catch (err) { container.innerHTML = `< p class="text-muted" > Error: ${ err.message }</p > `; }
+        }
+
+        async function loadComparison() {
+            const container = document.getElementById('comparison-content');
+            try {
+                const stats = await api.get('/api/analytics/overview');
+                const jurisdictions = stats.by_jurisdiction || {};
+                container.innerHTML = `
+                                < div class="card" style = "grid-column: 1 / -1" >
+                        <div class="card-header"><span class="card-title">Complaints by Jurisdiction</span></div>
+                        <div class="chart-container"><canvas id="chart-comparison"></canvas></div>
+                <div>
+                if (Object.keys(jurisdictions).length) {
+                    setTimeout(() => drawBarChart('chart-comparison', Object.keys(jurisdictions), Object.values(jurisdictions), 'Cross-Jurisdiction Comparison'), 100);
+                }
+            } catch (err) { container.innerHTML = `<p class="text-muted">Error: ${err.message}</p>`; }
+        }
+    <script>
+<body>
+
+</html>

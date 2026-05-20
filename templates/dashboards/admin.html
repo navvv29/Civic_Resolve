@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Admin — CivicResolve AI</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+
+<body>
+    <button class="mobile-toggle" id="mobile-toggle">☰</button>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="s-icon">🏛️</div>
+                <div>
+                    <h2>CivicResolve</h2><span>Admin Panel</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Administration</div>
+                <a class="nav-item active" href="/dashboard/admin"><span class="nav-icon">👥</span> User Management</a>
+                <a class="nav-item" href="#" onclick="showTab('knowledge')"><span class="nav-icon">📚</span> Knowledge
+                    Base</a>
+                <a class="nav-item" href="#" onclick="showTab('audit')"><span class="nav-icon">📝</span> Audit Log</a>
+                <a class="nav-item" href="#" onclick="showTab('analytics')"><span class="nav-icon">📊</span> System
+                    Analytics</a>
+                <a class="nav-item" href="/dashboard/roadmap"><span class="nav-icon">🗺️</span>
+                    Roadmap</a>
+                <div class="nav-section-label">Account</div>
+                <a class="nav-item" onclick="logout()"><span class="nav-icon">🚪</span> Sign Out</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="sidebar-user-avatar">A</div>
+                    <div class="user-details">
+                        <div class="name" id="sidebar-user-name">Admin</div>
+                        <div class="role" id="sidebar-user-role">System Admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1>System Administration</h1>
+                    <p class="subtitle">User access, knowledge base, AI governance & audit trails</p>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="tab-users">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 style="font-size:1.1rem">👥 User Management</h2>
+                    <button class="btn btn-outline btn-sm" onclick="loadUsers()">↻ Refresh</button>
+                </div>
+                <div class="data-table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Full Name</th>
+                                <th>Role</th>
+                                <th>Jurisdiction</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Knowledge Base Tab -->
+            <div id="tab-knowledge" class="hidden">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 style="font-size:1.1rem">📚 Knowledge Base</h2>
+                    <button class="btn btn-primary btn-sm" onclick="showAddKnowledge()">+ Add Entry</button>
+                </div>
+                <div id="knowledge-content"></div>
+
+                <div id="add-knowledge-form" class="card hidden mt-2">
+                    <h3 class="card-title mb-1">Add Knowledge Entry</h3>
+                    <div class="form-group"><label class="form-label">Sector</label><select id="kb-sector"
+                            class="form-select"></select></div>
+                    <div class="form-group"><label class="form-label">Title</label><input type="text" id="kb-title"
+                            class="form-input" placeholder="Policy/guideline title"></div>
+                    <div class="form-group"><label class="form-label">Content</label><textarea id="kb-content"
+                            class="form-textarea" rows="4" placeholder="Policy content..."></textarea></div>
+                    <div class="form-group"><label class="form-label">Source</label><input type="text" id="kb-source"
+                            class="form-input" placeholder="Ministry/Department"></div>
+                    <div class="form-group"><label class="form-label">Keywords (comma-separated)</label><input
+                            type="text" id="kb-keywords" class="form-input" placeholder="water,supply,pipeline"></div>
+                    <button class="btn btn-primary" onclick="addKnowledge()">Save Entry</button>
+                </div>
+            </div>
+
+            <!-- Audit Log Tab -->
+            <div id="tab-audit" class="hidden">
+                <h2 class="mb-2" style="font-size:1.1rem">📝 Immutable Audit Trail</h2>
+                <div class="data-table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Target</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-tbody">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="tab-analytics" class="hidden">
+                <h2 class="mb-2" style="font-size:1.1rem">📊 System Analytics</h2>
+                <div class="stats-grid" id="admin-stats"></div>
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header"><span class="card-title">Complaints by Sector</span></div>
+                        <div class="chart-container"><canvas id="admin-chart-sectors"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><span class="card-title">Status Pipeline</span></div>
+                        <div class="chart-container"><canvas id="admin-chart-status"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!requireAuth()) return;
+            initSidebar(getUser());
+            loadUsers();
+        });
+
+        function showTab(t) {
+            ['users', 'knowledge', 'audit', 'analytics'].forEach(x =>
+                document.getElementById('tab-' + x).classList.toggle('hidden', x !== t));
+            if (t === 'knowledge') loadKnowledge();
+            if (t === 'audit') loadAudit();
+            if (t === 'analytics') loadAdminAnalytics();
+        }
+
+        async function loadUsers() {
+            try {
+                const data = await api.get('/api/admin/users');
+                const tbody = document.getElementById('users-tbody');
+                tbody.innerHTML = data.users.map(u => `
+                    <tr>
+                        <td>${u.id}</td>
+                        <td><strong>${u.username}</strong></td>
+                        <td>${u.full_name || '—'}</td>
+                        <td><span class="badge badge-medium">${u.role}</span></td>
+                        <td>${u.jurisdiction || '—'}</td>
+                        <td>${timeAgo(u.created_at)}</td>
+                        <td><button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id},'${u.username}')">Delete</button></td>
+                    </tr>`).join('');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function deleteUser(id, username) {
+            if (!confirm(`Delete user "${username}"? This cannot be undone.`)) return;
+            try {
+                await api.delete(`/api/admin/users/${id}`);
+                showToast('User deleted', 'success');
+                loadUsers();
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function loadKnowledge() {
+            try {
+                const data = await api.get('/api/knowledge');
+                const grouped = {};
+                (data.knowledge || []).forEach(k => {
+                    if (!grouped[k.sector]) grouped[k.sector] = [];
+                    grouped[k.sector].push(k);
+                });
+                const container = document.getElementById('knowledge-content');
+                container.innerHTML = Object.entries(grouped).map(([sector, entries]) => `
+                    <div class="card mb-1">
+                        <div class="card-header"><span class="card-title">${sector}</span><span class="badge badge-medium">${entries.length}</span></div>
+                        ${entries.map(e => `<div class="mb-1" style="padding:0.5rem 0;border-bottom:1px solid var(--glass-border)">
+                            <p class="text-sm" style="font-weight:600">${e.title}</p>
+                            <p class="text-xs text-muted">${e.content.substring(0, 200)}</p>
+                            <p class="text-xs text-muted">Source: ${e.source} | Keywords: ${e.keywords}</p>
+                        </div>`).join('')}
+                    </div>`).join('');
+
+                // Load sectors for add form
+                const sectors = await api.get('/api/config/sectors');
+                const sel = document.getElementById('kb-sector');
+                sel.innerHTML = sectors.sectors.map(s => `<option value="${s}">${s}</option>`).join('');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        function showAddKnowledge() {
+            document.getElementById('add-knowledge-form').classList.toggle('hidden');
+        }
+
+        async function addKnowledge() {
+            try {
+                await api.post('/api/knowledge', {
+                    sector: document.getElementById('kb-sector').value,
+                    title: document.getElementById('kb-title').value,
+                    content: document.getElementById('kb-content').value,
+                    source: document.getElementById('kb-source').value,
+                    keywords: document.getElementById('kb-keywords').value
+                });
+                showToast('Knowledge entry added', 'success');
+                document.getElementById('add-knowledge-form').classList.add('hidden');
+                loadKnowledge();
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function loadAudit() {
+            try {
+                const data = await api.get('/api/audit');
+                const tbody = document.getElementById('audit-tbody');
+                tbody.innerHTML = data.audit_log.map(a => `
+                    <tr>
+                        <td class="text-xs">${formatDate(a.timestamp)}</td>
+                        <td>${a.username || 'System'}</td>
+                        <td><span class="badge badge-medium">${a.action}</span></td>
+                        <td>${a.target_type} ${a.target_id ? '#' + a.target_id : ''}</td>
+                        <td class="text-xs">${a.details}</td>
+                    </tr>`).join('');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function loadAdminAnalytics() {
+            try {
+                const stats = await api.get('/api/analytics/overview');
+                document.getElementById('admin-stats').innerHTML = `
+                    <div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-info"><h3>${stats.total || 0}</h3><p>Total Complaints</p></div></div>
+                    <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><h3>${(stats.by_status?.resolved || 0) + (stats.by_status?.closed || 0)}</h3><p>Resolved</p></div></div>
+                    <div class="stat-card"><div class="stat-icon amber">📊</div><div class="stat-info"><h3>${Object.keys(stats.by_category || {}).length}</h3><p>Sectors Active</p></div></div>
+                    <div class="stat-card"><div class="stat-icon red">🚨</div><div class="stat-info"><h3>${(stats.by_priority?.critical || 0) + (stats.by_priority?.emergency || 0)}</h3><p>Critical</p></div></div>
+                `;
+                if (stats.by_category) drawBarChart('admin-chart-sectors', Object.keys(stats.by_category), Object.values(stats.by_category));
+                if (stats.by_status) drawDonutChart('admin-chart-status', Object.keys(stats.by_status), Object.values(stats.by_status));
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+    </script>
+</body>
+
+</html>

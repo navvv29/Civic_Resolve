@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>District Authority — CivicResolve AI</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+
+<body>
+    <button class="mobile-toggle" id="mobile-toggle">☰</button>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="s-icon">🏛️</div>
+                <div>
+                    <h2>CivicResolve</h2><span>District Authority</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Intelligence</div>
+                <a class="nav-item active" href="/dashboard/district"><span class="nav-icon">📊</span> Overview</a>
+                <a class="nav-item" href="#" onclick="showSection('escalations')"><span class="nav-icon">🚨</span>
+                    Escalations</a>
+                <a class="nav-item" href="#" onclick="showSection('trends')"><span class="nav-icon">📈</span> Trends</a>
+                <a class="nav-item" href="#" onclick="showSection('departments')"><span class="nav-icon">🏢</span>
+                    Departments</a>
+                <a class="nav-item" href="#" onclick="showSection('fraud')"><span class="nav-icon">🔍</span> Fraud
+                    Detection</a>
+                <a class="nav-item" href="#" onclick="showSection('duplicates')"><span class="nav-icon">📋</span>
+                    Duplicates</a>
+                <a class="nav-item" href="/dashboard/roadmap"><span class="nav-icon">🗺️</span>
+                    Roadmap</a>
+                <div class="nav-section-label">Account</div>
+                <a class="nav-item" onclick="logout()"><span class="nav-icon">🚪</span> Sign Out</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="sidebar-user-avatar">D</div>
+                    <div class="user-details">
+                        <div class="name" id="sidebar-user-name">Authority</div>
+                        <div class="role" id="sidebar-user-role">District Authority</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1>District Authority Dashboard</h1>
+                    <p class="subtitle">Escalation monitoring, resource allocation & trend analysis</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline btn-sm" onclick="loadAll()">↻ Refresh</button>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="stats-grid"></div>
+
+            <div id="section-overview" class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header"><span class="card-title">Complaints by Sector</span></div>
+                    <div class="chart-container"><canvas id="chart-sectors"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="card-title">Priority Distribution</span></div>
+                    <div class="chart-container"><canvas id="chart-priority"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="card-title">Status Breakdown</span></div>
+                    <div class="chart-container"><canvas id="chart-status"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="card-title">Recent Complaints</span></div>
+                    <div id="recent-complaints" class="complaint-list" style="max-height:400px; overflow-y:auto"></div>
+                </div>
+            </div>
+
+            <div id="section-escalations" class="hidden">
+                <h2 class="mb-2" style="font-size:1.2rem">🚨 Escalated Issues</h2>
+                <div id="escalations-list" class="complaint-list"></div>
+            </div>
+
+            <div id="section-trends" class="hidden">
+                <h2 class="mb-2" style="font-size:1.2rem">📈 Weekly Trends</h2>
+                <div id="trends-container"></div>
+            </div>
+
+            <!-- Departments Section -->
+            <div id="section-departments" class="hidden mt-3">
+                <h2 class="mb-2" style="font-size:1.2rem">🏢 Departments</h2>
+                <div id="dept-cards" class="stats-grid mb-2"></div>
+                <div id="dept-heading" style="display:none">
+                    <h3 class="mb-1" style="font-size:1rem" id="dept-title"></h3>
+                </div>
+                <div id="dept-list" class="complaint-list"></div>
+            </div>
+
+            <!-- Fraud Detection Section -->
+            <div id="section-fraud" class="hidden mt-3">
+                <h2 class="mb-2" style="font-size:1.2rem">🔍 Fraud Detection</h2>
+                <div id="fraud-stats" class="stats-grid mb-2"></div>
+                <div id="fraud-list" class="complaint-list"></div>
+            </div>
+
+            <!-- Duplicates Section -->
+            <div id="section-duplicates" class="hidden mt-3">
+                <h2 class="mb-2" style="font-size:1.2rem">📋 Duplicate Complaints</h2>
+                <div id="duplicate-stats" class="stats-grid mb-2"></div>
+                <div id="duplicates-list" class="complaint-list"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/features.js"></script>
+    <script>
+        let allComplaints = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!requireAuth()) return;
+            initSidebar(getUser());
+            loadAll();
+        });
+
+        function showSection(s) {
+            ['overview', 'escalations', 'trends', 'departments', 'fraud', 'duplicates'].forEach(x => {
+                const el = document.getElementById('section-' + x);
+                if (el) el.classList.toggle('hidden', x !== s);
+            });
+            if (s === 'escalations') renderEscalations();
+            if (s === 'trends') loadTrends();
+            if (s === 'fraud') loadFraudReport();
+            if (s === 'duplicates') loadDuplicates();
+            if (s === 'departments') loadDepartments();
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        }
+
+        async function loadAll() {
+            try {
+                const [compData, statsData] = await Promise.all([
+                    api.get('/api/complaints'),
+                    api.get('/api/analytics/overview')
+                ]);
+                allComplaints = compData.complaints;
+
+                // Stats
+                const s = statsData;
+                document.getElementById('stats-grid').innerHTML = `
+                    <div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-info"><h3>${s.total || 0}</h3><p>Total Complaints</p><span class="stat-trend up">+${s.recent_count || 0} this week</span></div></div>
+                    <div class="stat-card"><div class="stat-icon red">🚨</div><div class="stat-info"><h3>${(s.by_status?.escalated || 0)}</h3><p>Escalated</p></div></div>
+                    <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><h3>${(s.by_status?.resolved || 0) + (s.by_status?.closed || 0)}</h3><p>Resolved</p></div></div>
+                    <div class="stat-card"><div class="stat-icon amber">⚡</div><div class="stat-info"><h3>${(s.by_priority?.critical || 0) + (s.by_priority?.emergency || 0)}</h3><p>Critical Priority</p></div></div>
+                `;
+
+                // Charts
+                if (s.by_category) {
+                    const labels = Object.keys(s.by_category);
+                    const values = Object.values(s.by_category);
+                    drawBarChart('chart-sectors', labels, values, 'Complaints by Governance Sector');
+                }
+                if (s.by_priority) {
+                    drawDonutChart('chart-priority',
+                        Object.keys(s.by_priority), Object.values(s.by_priority), 'Priority Distribution');
+                }
+                if (s.by_status) {
+                    drawDonutChart('chart-status',
+                        Object.keys(s.by_status), Object.values(s.by_status), 'Status Breakdown');
+                }
+
+                // Recent complaints
+                const recent = allComplaints.slice(0, 8);
+                document.getElementById('recent-complaints').innerHTML = recent.length
+                    ? recent.map(c => `
+                        <div class="complaint-card">
+                            <div class="cc-top"><span class="cc-id">#CR-${String(c.id).padStart(5, '0')}</span>
+                            <div class="flex gap-1">${priorityBadge(c.priority)} ${statusBadge(c.status)}</div></div>
+                            <div class="cc-text text-sm">${(c.text || '').substring(0, 120)}</div>
+                            <div class="cc-meta"><span>📁 ${c.category || ''}</span><span>🕐 ${timeAgo(c.created_at)}</span><span><button class="btn btn-outline btn-xs" onclick="event.stopPropagation(); openRoadmap(${c.id})" title="Resolution Roadmap">🗺️ Roadmap</button></span><span><button class="btn btn-outline btn-xs" onclick="event.stopPropagation(); downloadPDF(${c.id})" title="Download Report">📄 PDF</button></span></div>
+                        </div>`).join('')
+                    : '<div class="empty-state"><h3>No complaints</h3></div>';
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        function renderEscalations() {
+            const esc = allComplaints.filter(c => c.status === 'escalated' || c.priority === 'critical' || c.priority === 'emergency');
+            const container = document.getElementById('escalations-list');
+            if (!esc.length) {
+                container.innerHTML = '<div class="empty-state"><h3>No escalations</h3><p>No critical issues requiring immediate attention.</p></div>';
+                return;
+            }
+            container.innerHTML = esc.map(c => `
+                <div class="complaint-card">
+                    <div class="cc-top"><span class="cc-id">#CR-${String(c.id).padStart(5, '0')}</span>
+                    <div class="flex gap-1">${priorityBadge(c.priority)} ${statusBadge(c.status)}</div></div>
+                    <div class="cc-text">${(c.text || '').substring(0, 200)}</div>
+                    ${c.ai_analysis ? `<div class="ai-panel mt-1"><div class="ai-header">AI Assessment</div>
+                        <div class="ai-field"><label>Risk</label><div class="value text-sm">${c.ai_analysis.risk_assessment || ''}</div></div>
+                        <div class="ai-field"><label>Actions</label><div class="value text-sm">${c.ai_analysis.recommended_actions || ''}</div></div>
+                    </div>` : ''}
+                    <div style="margin-top:8px;text-align:right;"><button class="btn btn-outline btn-xs" onclick="openRoadmap(${c.id})">🗺️ Roadmap</button> <button class="btn btn-outline btn-xs" onclick="downloadPDF(${c.id})">📄 Download PDF</button></div>
+                </div>`).join('');
+        }
+
+        async function loadTrends() {
+            const container = document.getElementById('trends-container');
+            container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+            try {
+                const data = await api.get('/api/analytics/trends');
+                container.innerHTML = `
+                    <div class="card mb-2">
+                        <div class="card-header"><span class="card-title">Weekly Intelligence Summary</span></div>
+                        <p class="text-sm mb-1">${data.summary || ''}</p>
+                        ${data.alerts?.length ? `<div class="mt-1">${data.alerts.map(a => `<div class="badge badge-critical mb-1">${a}</div>`).join('')}</div>` : ''}
+                    </div>
+                    <div class="dashboard-grid">
+                        <div class="card"><div class="card-header"><span class="card-title">By Sector</span></div>
+                            <div class="chart-container"><canvas id="trend-sectors"></canvas></div></div>
+                        <div class="card"><div class="card-header"><span class="card-title">By Priority</span></div>
+                            <div class="chart-container"><canvas id="trend-priority"></canvas></div></div>
+                    </div>`;
+                if (data.sector_breakdown) {
+                    drawBarChart('trend-sectors', Object.keys(data.sector_breakdown), Object.values(data.sector_breakdown));
+                }
+                if (data.priority_breakdown) {
+                    drawDonutChart('trend-priority', Object.keys(data.priority_breakdown), Object.values(data.priority_breakdown));
+                }
+            } catch (err) {
+                container.innerHTML = `<p class="text-muted">Error: ${err.message}</p>`;
+            }
+        }
+
+        function downloadPDF(id) {
+            api.downloadBlob(`/api/reports/${id}/pdf`)
+                .then(blob => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url; a.download = `CivicResolve_Complaint_${id}.pdf`;
+                    a.click(); URL.revokeObjectURL(url);
+                    showToast('PDF downloaded!', 'success');
+                })
+                .catch(err => showToast(err.message, 'error'));
+        }
+
+        function openRoadmap(id) {
+            window.location.href = `/dashboard/roadmap?id=${id}`;
+        }
+
+    </script>
+</body>
+
+</html>

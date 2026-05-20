@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="CivicResolve Secure — AI-Powered Governance Intelligence Platform. Submit and track citizen grievances securely.">
+    <title>CivicResolve Secure — Login</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <style>
+        .login-type-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, .05);
+            border-radius: 12px;
+            padding: 4px;
+            overflow: hidden;
+        }
+
+        .login-type-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 8px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, .6);
+            font-size: .9rem;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all .25s;
+        }
+
+        .login-type-tab:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, .05);
+        }
+
+        .login-type-tab.active {
+            background: var(--accent, #6c63ff);
+            color: #fff;
+            box-shadow: 0 2px 12px rgba(108, 99, 255, .35);
+        }
+
+        .login-type-tab .tab-icon {
+            font-size: 1.4rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .login-type-tab .tab-label {
+            font-size: .7rem;
+            opacity: .8;
+            font-weight: 400;
+            display: block;
+        }
+
+        .govt-dept-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .dept-option {
+            padding: 10px;
+            border: 2px solid rgba(255, 255, 255, .1);
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all .2s;
+            background: rgba(255, 255, 255, .03);
+            font-size: .82rem;
+        }
+
+        .dept-option:hover {
+            border-color: var(--accent, #6c63ff);
+            background: rgba(108, 99, 255, .08);
+        }
+
+        .dept-option.selected {
+            border-color: var(--accent, #6c63ff);
+            background: rgba(108, 99, 255, .15);
+        }
+
+        .dept-option .dept-icon {
+            font-size: 1.3rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .dept-option .dept-name {
+            font-size: .72rem;
+            opacity: .7;
+        }
+
+        .juris-search-wrap {
+            position: relative;
+        }
+
+        .juris-search-wrap input {
+            width: 100%;
+            padding-right: 30px;
+        }
+
+        .section-divider {
+            text-align: center;
+            color: rgba(255, 255, 255, .35);
+            font-size: .75rem;
+            margin: 14px 0;
+            position: relative;
+        }
+
+        .section-divider::before,
+        .section-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 35%;
+            height: 1px;
+            background: rgba(255, 255, 255, .1);
+        }
+
+        .section-divider::before {
+            left: 0;
+        }
+
+        .section-divider::after {
+            right: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="logo-icon">🏛️</div>
+                <h1>CivicResolve Secure</h1>
+                <p>AI-Powered Governance Intelligence Platform</p>
+            </div>
+
+            <!-- User Type Selection -->
+            <div class="login-type-tabs">
+                <button class="login-type-tab active" onclick="switchUserType('citizen')">
+                    <span class="tab-icon">👤</span>
+                    Citizen
+                    <span class="tab-label">File & Track Complaints</span>
+                </button>
+                <button class="login-type-tab" onclick="switchUserType('government')">
+                    <span class="tab-icon">🏢</span>
+                    Government
+                    <span class="tab-label">Official Dashboard</span>
+                </button>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Sign In</button>
+                <button class="auth-tab" data-tab="register">Register</button>
+            </div>
+
+            <!-- ════════════ LOGIN FORM ════════════ -->
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="login-username" class="form-input" placeholder="Enter your username"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="login-password" class="form-input" placeholder="Enter your password"
+                        required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In Securely</button>
+                <p class="text-center text-sm text-muted mt-2">🔒 AES-256 encrypted • TLS 1.3</p>
+            </form>
+
+            <!-- ════════════ REGISTER FORM ════════════ -->
+            <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="reg-fullname" class="form-input" placeholder="Your full name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="reg-username" class="form-input" placeholder="Choose a username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="reg-password" class="form-input" placeholder="Min 6 characters" required
+                        minlength="6">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" id="reg-confirm" class="form-input" placeholder="Confirm password" required>
+                </div>
+
+                <div id="govt-dept-section" class="hidden">
+                    <div class="section-divider">Select Your Department</div>
+                    <div class="govt-dept-grid" id="dept-grid" style="grid-template-columns:repeat(3,1fr);">
+                        <div class="dept-option" onclick="selectDept(this, 'local_officer')">
+                            <span class="dept-icon">📋</span>
+                            Panchayat / Municipality
+                            <span class="dept-name">Local Body Officer</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'local_officer')">
+                            <span class="dept-icon">🚰</span>
+                            Water & Sanitation
+                            <span class="dept-name">Jal Shakti / PHE</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'local_officer')">
+                            <span class="dept-icon">🛤️</span>
+                            Public Works (PWD)
+                            <span class="dept-name">Roads & Infrastructure</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'local_officer')">
+                            <span class="dept-icon">⚡</span>
+                            Electricity Board
+                            <span class="dept-name">KSEB / TANGEDCO / BESCOM</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'local_officer')">
+                            <span class="dept-icon">🗑️</span>
+                            Waste Management
+                            <span class="dept-name">Swachh Bharat / ULB</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'district_authority')">
+                            <span class="dept-icon">🏛️</span>
+                            District Collectorate
+                            <span class="dept-name">Revenue & Admin</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'district_authority')">
+                            <span class="dept-icon">🚔</span>
+                            Police Department
+                            <span class="dept-name">Law & Order</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'district_authority')">
+                            <span class="dept-icon">🏥</span>
+                            Health & Family Welfare
+                            <span class="dept-name">Hospitals / PHC</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'district_authority')">
+                            <span class="dept-icon">🎓</span>
+                            Education Department
+                            <span class="dept-name">Schools & Colleges</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'state_department')">
+                            <span class="dept-icon">🏢</span>
+                            State Secretariat
+                            <span class="dept-name">State-Level Ministry</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'state_department')">
+                            <span class="dept-icon">🚌</span>
+                            Transport Department
+                            <span class="dept-name">RTO / KSRTC / BMTC</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'state_department')">
+                            <span class="dept-icon">🌳</span>
+                            Environment & Forest
+                            <span class="dept-name">Pollution Control</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'central_oversight')">
+                            <span class="dept-icon">🇮🇳</span>
+                            Central Government
+                            <span class="dept-name">National Authority</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'central_oversight')">
+                            <span class="dept-icon">📡</span>
+                            Telecom / IT
+                            <span class="dept-name">TRAI / MeitY</span>
+                        </div>
+                        <div class="dept-option" onclick="selectDept(this, 'system_admin')">
+                            <span class="dept-icon">⚙️</span>
+                            System Admin
+                            <span class="dept-name">Platform Management</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="role-select-wrap" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select id="reg-role" class="form-select"></select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Jurisdiction</label>
+                    <input type="text" id="juris-search" class="form-input"
+                        placeholder="🔍 Search jurisdiction (e.g. Kerala, Mumbai, Delhi...)"
+                        oninput="filterJurisdictions(this.value)">
+                    <select id="reg-jurisdiction" class="form-select mt-1" size="4" style="max-height:140px;"></select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+                <p class="text-center text-sm text-muted mt-2">🔒 DPDP Act Compliant • RBAC Protected</p>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/js/utils.js"></script>
+    <script>
+        let selectedUserType = 'citizen';
+        let selectedRole = 'citizen';
+        let allJurisdictions = [];
+        let currentAllowedJurisdictions = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // If already logged in, redirect
+            const user = getUser();
+            if (user && localStorage.getItem('cr_token')) {
+                redirectByRole(user.role);
+                return;
+            }
+            initAuthTabs();
+            loadConfig();
+        });
+
+        function updateJurisdictionOptions() {
+            let filteredList = allJurisdictions;
+
+            if (selectedUserType === 'government') {
+                if (selectedRole === 'local_officer') {
+                    filteredList = allJurisdictions.filter(j => j.startsWith('Corporation-') || j.startsWith('Municipality-') || j.startsWith('Panchayath-'));
+                } else if (selectedRole === 'district_authority') {
+                    filteredList = allJurisdictions.filter(j => j.startsWith('District-'));
+                } else if (selectedRole === 'state_department') {
+                    filteredList = allJurisdictions.filter(j => j.startsWith('State-') || j.startsWith('UT-'));
+                } else if (selectedRole === 'central_oversight') {
+                    filteredList = allJurisdictions.filter(j => j.startsWith('Central-'));
+                }
+            }
+
+            currentAllowedJurisdictions = filteredList;
+
+            // Re-apply search filter if there is one
+            const query = document.getElementById('juris-search').value;
+            filterJurisdictions(query);
+        }
+
+        function switchUserType(type) {
+            selectedUserType = type;
+            document.querySelectorAll('.login-type-tab').forEach(t => t.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            if (type === 'citizen') {
+                selectedRole = 'citizen';
+                document.getElementById('govt-dept-section').classList.add('hidden');
+                document.querySelectorAll('.dept-option').forEach(d => d.classList.remove('selected'));
+                updateJurisdictionOptions();
+            } else {
+                selectedRole = 'local_officer'; // default govt role
+                document.getElementById('govt-dept-section').classList.remove('hidden');
+                // Auto-select first
+                const first = document.querySelector('.dept-option');
+                if (first) { selectDept(first, 'local_officer'); }
+            }
+        }
+
+        function selectDept(el, role) {
+            selectedRole = role;
+            document.querySelectorAll('.dept-option').forEach(d => d.classList.remove('selected'));
+            el.classList.add('selected');
+            updateJurisdictionOptions();
+        }
+
+        function initAuthTabs() {
+            const tabs = document.querySelectorAll('.auth-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    const target = tab.dataset.tab;
+                    document.getElementById('login-form').classList.toggle('hidden', target !== 'login');
+                    document.getElementById('register-form').classList.toggle('hidden', target !== 'register');
+                });
+            });
+        }
+
+        async function loadConfig() {
+            try {
+                const jurisData = await api.get('/api/config/jurisdictions');
+                allJurisdictions = jurisData.jurisdictions || [];
+                currentAllowedJurisdictions = allJurisdictions;
+                updateJurisdictionOptions();
+            } catch (e) {
+                console.error('Failed to load config:', e);
+            }
+        }
+
+        function renderJurisdictions(list) {
+            const sel = document.getElementById('reg-jurisdiction');
+            let html = '<option value="">-- Select Jurisdiction --</option>';
+
+            const groups = {};
+            list.forEach(j => {
+                const category = j.split('-')[0] || 'Other';
+                if (!groups[category]) groups[category] = [];
+                groups[category].push(j);
+            });
+
+            const order = ['Central', 'State', 'UT', 'District', 'Corporation', 'Municipality', 'Panchayath'];
+            const sortedCategories = Object.keys(groups).sort((a, b) => {
+                const indexA = order.indexOf(a);
+                const indexB = order.indexOf(b);
+                if (indexA !== -1 && indexB !== -1) return indexA - indexB;
+                if (indexA !== -1) return -1;
+                if (indexB !== -1) return 1;
+                return a.localeCompare(b);
+            });
+
+            sortedCategories.forEach(category => {
+                html += `<optgroup label="${category}">`;
+                groups[category].forEach(j => {
+                    const label = j.replace(/-/g, ' — ').replace(/([a-z])([A-Z])/g, '$1 $2');
+                    html += `<option value="${j}">${label}</option>`;
+                });
+                html += `</optgroup>`;
+            });
+
+            sel.innerHTML = html;
+        }
+
+        function filterJurisdictions(query) {
+            const baseList = currentAllowedJurisdictions;
+            if (!query) {
+                renderJurisdictions(baseList);
+                return;
+            }
+            const q = query.toLowerCase();
+            const filtered = baseList.filter(j => j.toLowerCase().includes(q));
+            renderJurisdictions(filtered);
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.classList.add('btn-loading');
+
+            try {
+                const data = await api.post('/api/auth/login', {
+                    username: document.getElementById('login-username').value,
+                    password: document.getElementById('login-password').value
+                });
+
+                // Enforce role matches selected tab
+                const role = data.user.role;
+                const isCitizen = role === 'citizen';
+                if (selectedUserType === 'citizen' && !isCitizen) {
+                    showToast('This is a government account. Please switch to the Government tab to sign in.', 'error');
+                    btn.classList.remove('btn-loading');
+                    return;
+                }
+                if (selectedUserType === 'government' && isCitizen) {
+                    showToast('This is a citizen account. Please switch to the Citizen tab to sign in.', 'error');
+                    btn.classList.remove('btn-loading');
+                    return;
+                }
+
+                localStorage.setItem('cr_token', data.token);
+                localStorage.setItem('cr_user', JSON.stringify(data.user));
+                showToast('Login successful!', 'success');
+                setTimeout(() => redirectByRole(data.user.role), 500);
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.classList.remove('btn-loading');
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.classList.add('btn-loading');
+
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+            if (password !== confirm) {
+                showToast('Passwords do not match', 'error');
+                btn.classList.remove('btn-loading');
+                return;
+            }
+
+            const role = selectedUserType === 'citizen' ? 'citizen' : selectedRole;
+            const jurisdiction = document.getElementById('reg-jurisdiction').value;
+
+            if (!jurisdiction) {
+                showToast('Please select a jurisdiction', 'error');
+                btn.classList.remove('btn-loading');
+                return;
+            }
+
+            try {
+                const data = await api.post('/api/auth/register', {
+                    username: document.getElementById('reg-username').value,
+                    password: password,
+                    full_name: document.getElementById('reg-fullname').value,
+                    role: role,
+                    jurisdiction: jurisdiction
+                });
+                localStorage.setItem('cr_token', data.token);
+                localStorage.setItem('cr_user', JSON.stringify(data.user));
+                showToast('Registration successful!', 'success');
+                setTimeout(() => redirectByRole(data.user.role), 500);
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.classList.remove('btn-loading');
+            }
+        }
+
+        function redirectByRole(role) {
+            const routes = {
+                citizen: '/citizen',
+                local_officer: '/dashboard/local',
+                district_authority: '/dashboard/district',
+                state_department: '/dashboard/state',
+                central_oversight: '/dashboard/central',
+                system_admin: '/dashboard/admin'
+            };
+            window.location.href = routes[role] || '/citizen';
+        }
+    </script>
+</body>
+
+</html>

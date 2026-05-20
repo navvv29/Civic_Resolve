@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Officer Dashboard — CivicResolve AI</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+
+<body>
+    <button class="mobile-toggle" id="mobile-toggle">☰</button>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="s-icon">🏛️</div>
+                <div>
+                    <h2>CivicResolve</h2><span>Officer Dashboard</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Operations</div>
+                <a class="nav-item active" href="#" onclick="showSection('queue')"><span class="nav-icon">📋</span>
+                    <span data-i18n="nav.complaint_queue">Complaint Queue</span></a>
+                <a class="nav-item" href="#" onclick="showSection('departments')"><span class="nav-icon">🏢</span>
+                    <span data-i18n="nav.departments">Departments</span></a>
+                <a class="nav-item" href="#" onclick="showSection('clusters')"><span class="nav-icon">🔗</span>
+                    <span data-i18n="nav.clusters">Issue Clusters</span></a>
+                <div class="nav-section-label">Intelligence</div>
+                <a class="nav-item" href="#" onclick="showSection('fraud')"><span class="nav-icon">🔍</span>
+                    <span data-i18n="nav.fraud_detection">Fraud Detection</span></a>
+                <a class="nav-item" href="#" onclick="showSection('duplicates')"><span class="nav-icon">📋</span>
+                    <span data-i18n="nav.duplicates">Duplicates</span></a>
+                <a class="nav-item" href="/dashboard/roadmap"><span class="nav-icon">🗺️</span>
+                    <span data-i18n="nav.roadmap">Roadmap</span></a>
+                <div id="lang-picker-slot"></div>
+                <div class="nav-section-label" data-i18n="general.account">Account</div>
+                <a class="nav-item" onclick="logout()"><span class="nav-icon">🚪</span> <span
+                        data-i18n="nav.sign_out">Sign Out</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="sidebar-user-avatar">O</div>
+                    <div class="user-details">
+                        <div class="name" id="sidebar-user-name">Officer</div>
+                        <div class="role" id="sidebar-user-role">Local Officer</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1>Local Officer Dashboard</h1>
+                    <p class="subtitle" id="jurisdiction-label">Complaint queue for your jurisdiction</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline btn-sm" onclick="loadDashboard()">↻ Refresh</button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid" id="stats-grid"></div>
+
+            <!-- Complaint Queue -->
+            <div id="section-queue">
+                <h2 class="mb-2" style="font-size:1.2rem">Complaint Queue</h2>
+                <div id="complaint-queue" class="complaint-list">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Departments Section -->
+            <div id="section-departments" class="hidden mt-3">
+                <h2 class="mb-2" style="font-size:1.2rem">🏢 Departments</h2>
+                <div id="dept-cards" class="stats-grid mb-2"></div>
+                <div id="dept-heading" style="display:none">
+                    <h3 class="mb-1" style="font-size:1rem" id="dept-title"></h3>
+                </div>
+                <div id="dept-list" class="complaint-list"></div>
+            </div>
+
+            <!-- Clusters Section -->
+            <div id="section-clusters" class="hidden mt-3">
+                <h2 class="mb-2" style="font-size:1.2rem">🔗 Issue Clusters</h2>
+                <div id="clusters-container"></div>
+            </div>
+
+            <!-- Fraud Detection Section -->
+            <div id="section-fraud" class="hidden mt-3">
+                <h2 class="mb-2" style="font-size:1.2rem">🔍 Fraud Detection</h2>
+                <div id="fraud-stats" class="stats-grid mb-2"></div>
+                <div id="fraud-list" class="complaint-list"></div>
+            </div>
+
+            <!-- Duplicates Section -->
+            <div id="section-duplicates" class="hidden mt-3">
+                <h2 class="mb-2" style="font-size:1.2rem">📋 Duplicate Complaints</h2>
+                <div id="duplicate-stats" class="stats-grid mb-2"></div>
+                <div id="duplicates-list" class="complaint-list"></div>
+            </div>
+
+            <!-- Detail / Action Modal -->
+            <div class="modal-overlay" id="action-modal">
+                <div class="modal">
+                    <div class="modal-header">
+                        <h3 id="action-modal-title">Complaint Action</h3>
+                        <button class="modal-close" onclick="closeActionModal()">✕</button>
+                    </div>
+                    <div id="action-modal-body"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/i18n.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/features.js"></script>
+    <script>
+        let allComplaints = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!requireAuth()) return;
+            initSidebar(getUser());
+            // Insert language picker
+            const langSlot = document.getElementById('lang-picker-slot');
+            if (langSlot) langSlot.innerHTML = getLangPickerHTML();
+            loadDashboard();
+        });
+
+        function showSection(s) {
+            ['queue', 'departments', 'clusters', 'fraud', 'duplicates'].forEach(x => {
+                const el = document.getElementById('section-' + x);
+                if (el) el.classList.toggle('hidden', x !== s);
+            });
+            // Show stats grid only on queue view
+            document.getElementById('stats-grid').style.display = s === 'queue' ? '' : 'none';
+            if (s === 'clusters') loadClusters();
+            if (s === 'fraud') loadFraudReport();
+            if (s === 'duplicates') loadDuplicates();
+            if (s === 'departments') loadDepartments();
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        }
+
+        async function loadDashboard() {
+            try {
+                const [compData, statsData] = await Promise.all([
+                    api.get('/api/complaints'),
+                    api.get('/api/analytics/overview')
+                ]);
+                allComplaints = compData.complaints;
+                renderStats(statsData);
+                renderQueue(allComplaints);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        let activeFilter = 'all';
+
+        function renderStats(s) {
+            const grid = document.getElementById('stats-grid');
+            grid.innerHTML = `
+                <div class="stat-card ${activeFilter === 'all' ? 'stat-active' : ''}" onclick="filterQueue('all')" style="cursor:pointer">
+                    <div class="stat-icon blue">📋</div>
+                    <div class="stat-info"><h3>${s.total || 0}</h3><p>Total Complaints</p></div>
+                </div>
+                <div class="stat-card ${activeFilter === 'pending' ? 'stat-active' : ''}" onclick="filterQueue('pending')" style="cursor:pointer">
+                    <div class="stat-icon amber">⏳</div>
+                    <div class="stat-info"><h3>${(s.by_status?.submitted || 0) + (s.by_status?.under_review || 0)}</h3><p>Pending Review</p></div>
+                </div>
+                <div class="stat-card ${activeFilter === 'resolved' ? 'stat-active' : ''}" onclick="filterQueue('resolved')" style="cursor:pointer">
+                    <div class="stat-icon green">✅</div>
+                    <div class="stat-info"><h3>${(s.by_status?.resolved || 0) + (s.by_status?.closed || 0)}</h3><p>Resolved</p></div>
+                </div>
+                <div class="stat-card ${activeFilter === 'critical' ? 'stat-active' : ''}" onclick="filterQueue('critical')" style="cursor:pointer">
+                    <div class="stat-icon red">🚨</div>
+                    <div class="stat-info"><h3>${(s.by_priority?.critical || 0) + (s.by_priority?.emergency || 0)}</h3><p>Critical Issues</p></div>
+                </div>
+            `;
+        }
+
+        function filterQueue(type) {
+            activeFilter = type;
+            // Make sure we're on the queue section
+            showSection('queue');
+
+            let filtered;
+            if (type === 'pending') {
+                filtered = allComplaints.filter(c => c.status === 'submitted' || c.status === 'under_review');
+            } else if (type === 'resolved') {
+                filtered = allComplaints.filter(c => c.status === 'resolved' || c.status === 'closed');
+            } else if (type === 'critical') {
+                filtered = allComplaints.filter(c => c.priority === 'critical' || c.priority === 'emergency');
+            } else {
+                filtered = allComplaints;
+            }
+
+            // Update heading
+            const headings = { all: 'Complaint Queue', pending: 'Pending Review', resolved: 'Resolved Cases', critical: 'Critical Issues' };
+            document.querySelector('#section-queue h2').textContent = headings[type] || 'Complaint Queue';
+
+            renderQueue(filtered);
+
+            // Update active card styling
+            document.querySelectorAll('.stat-card').forEach((card, i) => {
+                const types = ['all', 'pending', 'resolved', 'critical'];
+                card.classList.toggle('stat-active', types[i] === type);
+            });
+        }
+
+        function renderQueue(complaints) {
+            const container = document.getElementById('complaint-queue');
+            if (!complaints.length) {
+                container.innerHTML = '<div class="empty-state"><div class="es-icon">📭</div><h3>No complaints in queue</h3></div>';
+                return;
+            }
+            container.innerHTML = complaints.map(c => `
+                <div class="complaint-card" onclick="openAction(${c.id})">
+                    <div class="cc-top">
+                        <span class="cc-id">#CR-${String(c.id).padStart(5, '0')}</span>
+                        <div class="flex gap-1">${priorityBadge(c.priority)} ${statusBadge(c.status)}</div>
+                    </div>
+                    <div class="cc-text">${(c.text || '').substring(0, 200)}</div>
+                    <div class="cc-meta">
+                        <span>📁 ${c.category || '—'}</span>
+                        <span>📍 ${c.location || 'N/A'}</span>
+                        <span>🕐 ${timeAgo(c.created_at)}</span>
+                        <span><button class="btn btn-outline btn-xs" onclick="event.stopPropagation(); openRoadmap(${c.id})" title="Resolution Roadmap">🗺️ Roadmap</button></span>
+                        <span><button class="btn btn-outline btn-xs" onclick="event.stopPropagation(); downloadPDF(${c.id})" title="Download Report">📄 PDF</button></span>
+                    </div>
+                    ${c.ai_analysis ? `<div class="ai-panel mt-1">
+                        <div class="ai-header">AI Recommendation</div>
+                        <div class="ai-field"><label>Recommended Actions</label><div class="value text-sm">${c.ai_analysis.recommended_actions || '—'}</div></div>
+                        <div class="ai-field"><label>Risk</label><div class="value text-xs">${(c.ai_analysis.risk_assessment || '—').substring(0, 120)}</div></div>
+                    </div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function openAction(id) {
+            const modal = document.getElementById('action-modal');
+            const body = document.getElementById('action-modal-body');
+            modal.classList.add('active');
+            body.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+
+            let c = allComplaints.find(x => x.id === id);
+            if (!c) {
+                try {
+                    c = await api.get(`/api/complaints/${id}`);
+                } catch (err) {
+                    body.innerHTML = `<p class="text-muted">Error loading complaint: ${err.message}</p>`;
+                    return;
+                }
+            }
+            if (!c) return;
+
+            document.getElementById('action-modal-title').textContent = `Action: #CR-${String(id).padStart(5, '0')}`;
+            body.innerHTML = `
+                <p class="text-sm mb-2">${c.text || ''}</p>
+                <div class="flex gap-1 mb-2">${priorityBadge(c.priority)} ${statusBadge(c.status)}</div>
+
+                ${c.ai_analysis ? `<div class="ai-panel mb-2">
+                    <div class="ai-header">AI Governance Insight</div>
+                    <div class="ai-field"><label>Summary</label><div class="value">${c.ai_analysis.issue_summary || ''}</div></div>
+                    <div class="ai-field"><label>Root Cause</label><div class="value">${c.ai_analysis.root_cause_analysis || ''}</div></div>
+                    <div class="ai-field"><label>Actions</label><div class="value">${c.ai_analysis.recommended_actions || ''}</div></div>
+                    <div class="ai-field"><label>Sectors</label><div class="value">${(c.ai_analysis.affected_sectors || []).join(', ')}</div></div>
+                    <div class="ai-field"><label>Confidence</label><div class="value">${c.ai_analysis.confidence_score ? (c.ai_analysis.confidence_score * 100).toFixed(0) + '%' : '—'}</div></div>
+                </div>` : ''}
+
+                <div class="form-group">
+                    <label class="form-label">Update Status</label>
+                    <select id="action-status" class="form-select">
+                        <option value="under_review">Under Review</option>
+                        <option value="assigned">Assigned</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="escalated">Escalated</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="closed">Closed</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Resolution Notes</label>
+                    <textarea id="action-notes" class="form-textarea" rows="3" placeholder="Add notes about the action taken..."></textarea>
+                </div>
+                <div class="flex gap-1">
+                    <button class="btn btn-primary" style="flex:1" onclick="updateStatus(${id})">Update Status</button>
+                    <button class="btn btn-outline" onclick="openRoadmap(${id})">🗺️ Roadmap</button>
+                    <button class="btn btn-outline" onclick="downloadPDF(${id})">📄 PDF</button>
+                </div>
+            `;
+            if (c.status) document.getElementById('action-status').value = c.status;
+        }
+
+        async function updateStatus(id) {
+            try {
+                await api.put(`/api/complaints/${id}/status`, {
+                    status: document.getElementById('action-status').value,
+                    resolution_notes: document.getElementById('action-notes').value
+                });
+                showToast('Status updated successfully!', 'success');
+                closeActionModal();
+                loadDashboard();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        async function loadClusters() {
+            const container = document.getElementById('clusters-container');
+            container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+            try {
+                const data = await api.get('/api/analytics/clusters');
+                if (!Object.keys(data.clusters).length) {
+                    container.innerHTML = '<div class="empty-state"><h3>No clusters detected</h3></div>';
+                    return;
+                }
+                container.innerHTML = Object.entries(data.clusters).map(([cid, cluster]) => `
+                    <div class="card mb-2">
+                        <div class="card-header">
+                            <span class="card-title">Cluster #${cid} — ${cluster.summary.primary_category}</span>
+                            <span class="badge badge-medium">${cluster.summary.count} complaints</span>
+                        </div>
+                        <p class="text-sm text-muted mb-1">Keywords: ${cluster.summary.keywords}</p>
+                        ${cluster.complaints.slice(0, 3).map(c => `
+                            <div style="padding:0.4rem 0;border-bottom:1px solid var(--glass-border);" class="text-sm">
+                                #CR-${String(c.id).padStart(5, '0')} — ${(c.text || '').substring(0, 100)}
+                            </div>
+                        `).join('')}
+                    </div>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = `<p class="text-muted">Error: ${err.message}</p>`;
+            }
+        }
+
+        function closeActionModal() {
+            document.getElementById('action-modal').classList.remove('active');
+        }
+
+        function downloadPDF(id) {
+            api.downloadBlob(`/api/reports/${id}/pdf`)
+                .then(blob => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url; a.download = `CivicResolve_Complaint_${id}.pdf`;
+                    a.click(); URL.revokeObjectURL(url);
+                    showToast('PDF downloaded!', 'success');
+                })
+                .catch(err => showToast(err.message, 'error'));
+        }
+
+        function openRoadmap(id) {
+            window.location.href = `/dashboard/roadmap?id=${id}`;
+        }
+
+    </script>
+</body>
+
+</html>

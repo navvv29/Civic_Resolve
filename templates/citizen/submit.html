@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Complaint — CivicResolve AI</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <style>
+        /* ── Image Upload ── */
+        .upload-zone {
+            border: 2px dashed rgba(255, 255, 255, .18);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .25s;
+            background: rgba(255, 255, 255, .03);
+            position: relative;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--accent, #6c63ff);
+            background: rgba(108, 99, 255, .07);
+        }
+
+        .upload-zone input[type=file] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            margin-bottom: 6px;
+        }
+
+        .upload-hint {
+            font-size: .82rem;
+            color: rgba(255, 255, 255, .5);
+        }
+
+        .image-preview-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .image-preview-wrap img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, .12);
+        }
+
+        .image-preview-wrap .remove-img {
+            font-size: .75rem;
+            cursor: pointer;
+            color: #e74c3c;
+            margin-left: -6px;
+            margin-top: -70px;
+        }
+
+        /* ── Image Analysis Results ── */
+        .img-analysis-panel {
+            background: rgba(108, 99, 255, .08);
+            border-left: 3px solid var(--accent, #6c63ff);
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-top: 10px;
+            font-size: .85rem;
+        }
+
+        .img-analysis-panel .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            background: rgba(108, 99, 255, .18);
+            border-radius: 20px;
+            font-size: .75rem;
+            margin: 2px 4px 2px 0;
+        }
+
+        .duplicate-warning {
+            background: rgba(231, 76, 60, .1);
+            border-left: 3px solid #e74c3c;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 8px;
+            font-size: .84rem;
+            color: #e74c3c;
+        }
+
+        .duplicate-warning strong {
+            color: #c0392b;
+        }
+
+        /* ── Speech-to-Text ── */
+        .stt-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .stt-lang-select {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .mic-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, .15);
+            background: rgba(108, 99, 255, .12);
+            color: #fff;
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .2s;
+            flex-shrink: 0;
+        }
+
+        .mic-btn:hover {
+            background: rgba(108, 99, 255, .25);
+            border-color: var(--accent, #6c63ff);
+        }
+
+        .mic-btn.recording {
+            background: rgba(231, 76, 60, .25);
+            border-color: #e74c3c;
+            animation: mic-pulse 1.2s infinite;
+        }
+
+        @keyframes mic-pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, .4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(231, 76, 60, 0);
+            }
+        }
+
+        .stt-status {
+            font-size: .78rem;
+            color: rgba(255, 255, 255, .5);
+            min-height: 18px;
+            margin-bottom: 4px;
+        }
+
+        .stt-status.active {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+
+<body>
+    <button class="mobile-toggle" id="mobile-toggle">☰</button>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="s-icon">🏛️</div>
+                <div>
+                    <h2>CivicResolve</h2><span>Citizen Portal</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Navigation</div>
+                <a class="nav-item active" href="/citizen"><span class="nav-icon">📝</span> <span
+                        data-i18n="submit.title">Submit Complaint</span></a>
+                <a class="nav-item" href="/citizen/track"><span class="nav-icon">📊</span> Track Complaints</a>
+                <div id="lang-picker-slot"></div>
+                <div class="nav-section-label" data-i18n="general.account">Account</div>
+                <a class="nav-item" onclick="logout()"><span class="nav-icon">🚪</span> <span
+                        data-i18n="nav.sign_out">Sign Out</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="sidebar-user-avatar">C</div>
+                    <div class="user-details">
+                        <div class="name" id="sidebar-user-name">Citizen</div>
+                        <div class="role" id="sidebar-user-role">Citizen</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1>Submit a Grievance</h1>
+                    <p class="subtitle">AI-assisted complaint submission with real-time analysis</p>
+                </div>
+            </div>
+
+            <div class="chat-container">
+                <!-- Conversational AI Guide -->
+                <div class="card mb-2">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="chat-bubble ai">
+                            👋 Welcome! I'm your AI assistant. I'll help you file your complaint step by step.<br><br>
+                            Please <strong>describe your issue</strong> in detail — what happened, where, and when.
+                            You can also use the 🎤 button to speak your complaint or upload a photo.<br><br>
+                            <em>💡 Tip: You can ask me questions like "What should I include?" or "How does tracking
+                                work?"</em>
+                        </div>
+                    </div>
+                    <div class="chat-input-bar" style="display:flex;gap:8px;padding:10px 0 0;">
+                        <input type="text" id="chat-input" class="form-input"
+                            placeholder="Ask the AI assistant anything..." style="flex:1;"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="sendChat()">Send</button>
+                    </div>
+                </div>
+
+                <!-- Complaint Form -->
+                <form id="complaint-form" onsubmit="submitComplaint(event)">
+                    <!-- Speech-to-Text Controls -->
+                    <div class="form-group">
+                        <label class="form-label">Describe Your Issue *</label>
+                        <div class="stt-row">
+                            <select id="stt-language" class="form-select stt-lang-select" title="Speech language">
+                                <option value="en-IN">English (India)</option>
+                                <option value="en-US">English (US)</option>
+                                <option value="hi-IN">हिन्दी (Hindi)</option>
+                                <option value="ml-IN">മലയാളം (Malayalam)</option>
+                                <option value="ta-IN">தமிழ் (Tamil)</option>
+                                <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+                                <option value="te-IN">తెలుగు (Telugu)</option>
+                                <option value="bn-IN">বাংলা (Bengali)</option>
+                                <option value="mr-IN">मराठी (Marathi)</option>
+                                <option value="gu-IN">ગુજરાતી (Gujarati)</option>
+                            </select>
+                            <button type="button" class="mic-btn" id="mic-btn" onclick="toggleSpeech()"
+                                title="Click to speak">
+                                🎤
+                            </button>
+                        </div>
+                        <div class="stt-status" id="stt-status"></div>
+                        <textarea id="complaint-text" class="form-textarea" rows="5"
+                            placeholder="Describe what happened, where it occurred, and any other details that can help us understand and resolve your issue..."
+                            required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Location *</label>
+                        <input type="text" id="complaint-location" class="form-input" list="location-list"
+                            placeholder="🔍 Type to search your city (e.g. Kochi, Mumbai, Delhi...)"
+                            onchange="onLocationSelect(this.value)" oninput="onLocationSelect(this.value)"
+                            autocomplete="off" required>
+                        <datalist id="location-list"></datalist>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Jurisdiction</label>
+                        <select id="complaint-jurisdiction" class="form-select">
+                            <option value="">-- Auto-detect --</option>
+                        </select>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div class="form-group">
+                        <label class="form-label">Attach Photo Evidence (optional)</label>
+                        <div class="upload-zone" id="upload-zone">
+                            <input type="file" id="image-input" accept="image/*" onchange="handleImageSelect(event)">
+                            <div class="upload-icon">📷</div>
+                            <div><strong>Click or drag</strong> to upload an image</div>
+                            <div class="upload-hint">JPG, PNG up to 5MB</div>
+                        </div>
+                        <div class="image-preview-wrap" id="image-preview-wrap" style="display:none;"></div>
+                        <div id="img-analysis-result"></div>
+                    </div>
+
+                    <!-- AI Preview hidden from citizens — analysis runs server-side on submit -->
+
+                    <div class="mt-2">
+                        <button type="submit" class="btn btn-primary btn-lg btn-block" id="submit-btn">
+                            Submit Complaint Securely 🔒
+                        </button>
+                    </div>
+                    <p class="text-center text-xs text-muted mt-1">Your data is encrypted with AES-256. PII is stripped
+                        before AI processing.</p>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/i18n.js"></script>
+    <script>
+        let previewTimer = null;
+        let selectedImageFile = null;
+        let imageAnalysisData = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!requireAuth()) return;
+            const user = getUser();
+            initSidebar(user);
+            // Insert language picker
+            const langSlot = document.getElementById('lang-picker-slot');
+            if (langSlot) langSlot.innerHTML = getLangPickerHTML();
+
+            // Load locations and jurisdictions
+            try {
+                const [locData, jurisData] = await Promise.all([
+                    api.get('/api/config/locations'),
+                    api.get('/api/config/jurisdictions')
+                ]);
+                window._allLocations = locData.locations || [];
+                window._locationMapping = locData.mapping || {};
+                renderLocations(window._allLocations);
+
+                const jSel = document.getElementById('complaint-jurisdiction');
+                (jurisData.jurisdictions || []).forEach(j => {
+                    const label = j.replace(/-/g, ' — ').replace(/([a-z])([A-Z])/g, '$1 $2');
+                    jSel.innerHTML += `<option value="${j}">${label}</option>`;
+                });
+                if (user.jurisdiction) jSel.value = user.jurisdiction;
+            } catch (e) { console.error('Config load error:', e); }
+
+            // Drag-and-drop
+            const zone = document.getElementById('upload-zone');
+            zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+            zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                if (e.dataTransfer.files.length) {
+                    document.getElementById('image-input').files = e.dataTransfer.files;
+                    handleImageSelect({ target: { files: e.dataTransfer.files } });
+                }
+            });
+        });
+
+        // ── Image Upload & Analysis ──────────────────────
+        async function handleImageSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            selectedImageFile = file;
+            imageAnalysisData = null;
+
+            // Show preview
+            const wrap = document.getElementById('image-preview-wrap');
+            wrap.style.display = 'flex';
+            const reader = new FileReader();
+            reader.onload = ev => {
+                wrap.innerHTML = `
+                    <img src="${ev.target.result}" alt="Preview">
+                    <div>
+                        <strong>${file.name}</strong><br>
+                        <span style="font-size:.78rem;color:rgba(255,255,255,.5)">${(file.size / 1024).toFixed(1)} KB</span>
+                    </div>
+                    <span class="remove-img" onclick="removeImage()" title="Remove">✕ Remove</span>
+                `;
+            };
+            reader.readAsDataURL(file);
+
+            // Analyze image
+            const resultDiv = document.getElementById('img-analysis-result');
+            resultDiv.innerHTML = '<div class="img-analysis-panel">⏳ Analyzing image...</div>';
+
+            try {
+                const formData = new FormData();
+                formData.append('image', file);
+                const data = await api.upload('/api/image/analyze', formData);
+                imageAnalysisData = data;
+
+                let html = '<div class="img-analysis-panel">';
+                html += '<strong>🔍 Image Analysis</strong><br>';
+                if (data.analysis && data.analysis.tags) {
+                    html += '<div style="margin-top:6px">Tags: ';
+                    data.analysis.tags.forEach(t => html += `<span class="tag">${t}</span>`);
+                    html += '</div>';
+                }
+                if (data.analysis && data.analysis.severity) {
+                    html += `<div style="margin-top:4px">Severity: <strong>${data.analysis.severity}</strong></div>`;
+                }
+                if (data.analysis && data.analysis.dimensions) {
+                    html += `<div style="margin-top:2px;font-size:.78rem;color:rgba(255,255,255,.5)">${data.analysis.dimensions.width}×${data.analysis.dimensions.height}px · ${data.analysis.format || 'unknown'}</div>`;
+                }
+                html += '</div>';
+
+                if (data.has_duplicates && data.duplicates.length > 0) {
+                    html += '<div class="duplicate-warning">⚠️ <strong>Possible duplicate detected!</strong> ';
+                    html += `Similar image found in complaint(s): ${data.duplicates.map(d => '#' + d.complaint_id).join(', ')}`;
+                    html += ` (${data.duplicates[0].similarity}% similar)</div>`;
+                }
+                resultDiv.innerHTML = html;
+
+                addChatBubble('ai', `📷 Image analyzed: <strong>${(data.analysis.tags || []).join(', ') || 'general image'}</strong>.${data.has_duplicates ? '<br>⚠️ Similar image found in an existing complaint.' : ''}`);
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="img-analysis-panel" style="border-color:#e74c3c">❌ ${err.message}</div>`;
+            }
+        }
+
+        function removeImage() {
+            selectedImageFile = null;
+            imageAnalysisData = null;
+            document.getElementById('image-input').value = '';
+            document.getElementById('image-preview-wrap').style.display = 'none';
+            document.getElementById('img-analysis-result').innerHTML = '';
+        }
+
+        // ── Speech-to-Text ───────────────────────────────
+        let recognition = null;
+        let isRecording = false;
+
+        function toggleSpeech() {
+            if (isRecording) {
+                stopSpeech();
+            } else {
+                startSpeech();
+            }
+        }
+
+        function startSpeech() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('Speech recognition is not supported. Please use Chrome or Edge.', 'error');
+                return;
+            }
+            if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                showToast('Voice input requires HTTPS or localhost. Please check your connection.', 'error');
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = document.getElementById('stt-language').value;
+            recognition.interimResults = true;
+            recognition.continuous = true;
+            recognition.maxAlternatives = 1;
+
+            const textarea = document.getElementById('complaint-text');
+            const startPos = textarea.value.length;
+            let finalTranscript = '';
+
+            recognition.onstart = () => {
+                isRecording = true;
+                document.getElementById('mic-btn').classList.add('recording');
+                document.getElementById('stt-status').textContent = '🔴 Listening... Speak now';
+                document.getElementById('stt-status').classList.add('active');
+            };
+
+            recognition.onresult = (event) => {
+                let interim = '';
+                finalTranscript = '';
+                for (let i = 0; i < event.results.length; i++) {
+                    const result = event.results[i];
+                    if (result.isFinal) {
+                        finalTranscript += result[0].transcript;
+                    } else {
+                        interim += result[0].transcript;
+                    }
+                }
+                // Show real-time in textarea
+                const base = textarea.value.substring(0, startPos);
+                textarea.value = base + (base && !base.endsWith(' ') ? ' ' : '') + finalTranscript + interim;
+            };
+
+            recognition.onend = () => {
+                // Auto-restart if user hasn't clicked stop (handles browser silence-timeout)
+                if (isRecording) {
+                    try { recognition.start(); return; } catch (e) { console.warn("Mic restart error", e); }
+                }
+                isRecording = false;
+                document.getElementById('mic-btn').classList.remove('recording');
+                document.getElementById('stt-status').classList.remove('active');
+
+                // Only overwrite if it isn't displaying an error from onerror
+                const statusEl = document.getElementById('stt-status');
+                if (!statusEl.textContent.startsWith('Error') && !statusEl.textContent.includes('denied') && !statusEl.textContent.includes('Not allowed')) {
+                    statusEl.textContent = finalTranscript ? '✅ Transcription complete' : '';
+                }
+                recognition = null;
+            };
+
+            recognition.onerror = (event) => {
+                if (event.error === 'no-speech') {
+                    // Ignore silence timeouts so onend can auto-restart
+                    document.getElementById('stt-status').textContent = '🔴 Listening... (No speech detected yet)';
+                    return;
+                }
+                isRecording = false;
+                document.getElementById('mic-btn').classList.remove('recording');
+                document.getElementById('stt-status').classList.remove('active');
+
+                if (event.error === 'not-allowed') {
+                    document.getElementById('stt-status').textContent = 'Microphone access denied.';
+                    showToast('Please allow microphone access in your browser settings (look for the camera/mic icon in the URL bar).', 'error');
+                } else if (event.error === 'audio-capture') {
+                    document.getElementById('stt-status').textContent = 'Error: No microphone detected.';
+                    showToast('No microphone detected! Please ensure your microphone is plugged in and Windows Privacy Settings allow apps to use your microphone.', 'error', 6000);
+                } else {
+                    document.getElementById('stt-status').textContent = `Error: ${event.error}`;
+                }
+                recognition = null;
+            };
+
+            recognition.start();
+        }
+
+        function stopSpeech() {
+            isRecording = false; // Signal not to auto-restart
+            if (recognition) {
+                recognition.stop();
+            }
+        }
+
+        // AI preview disabled for citizens — analysis runs on submit
+
+        // ── AI Chat Assistant ────────────────────────────
+        const AI_RESPONSES = [
+            {
+                keywords: ['include', 'what should', 'details', 'describe'],
+                reply: '📝 For a strong complaint, include:<br>• <strong>What happened</strong> — describe the issue clearly<br>• <strong>Where</strong> — select your exact location<br>• <strong>When</strong> — mention when you first noticed it<br>• <strong>Photo evidence</strong> — upload a clear image if possible'
+            },
+            {
+                keywords: ['track', 'status', 'follow'],
+                reply: '📊 After submitting, go to <strong>Track Complaints</strong> in the sidebar. You\'ll see a real-time timeline showing: Submitted → Under Review → Assigned → In Progress → Resolved. You\'ll also be able to download PDF reports.'
+            },
+            {
+                keywords: ['how long', 'time', 'days', 'when will'],
+                reply: '⏱️ Most complaints are reviewed within <strong>24-48 hours</strong>. Resolution time depends on the issue type and jurisdiction. High-priority issues (safety hazards, health risks) are escalated faster.'
+            },
+            {
+                keywords: ['photo', 'image', 'picture', 'upload'],
+                reply: '📷 You can upload <strong>JPG or PNG images up to 5MB</strong>. Clear, well-lit photos taken from multiple angles work best as evidence. Our AI will analyze the image automatically.'
+            },
+            {
+                keywords: ['anonymous', 'privacy', 'secure', 'data', 'safe'],
+                reply: '🔒 Your data is protected with <strong>AES-256 encryption</strong>. Personal information (PII) is stripped before AI processing. We comply with the DPDP Act. Only authorized officers can view your complaint details.'
+            },
+            {
+                keywords: ['speech', 'voice', 'mic', 'speak', 'dictate'],
+                reply: '🎤 Click the microphone button, select your language (English, Hindi, Malayalam, Tamil, etc.), and speak your complaint. The speech will be transcribed in real-time. Click Stop when done.'
+            },
+            {
+                keywords: ['jurisdiction', 'location', 'where', 'area'],
+                reply: '📍 Select your <strong>location</strong> from the dropdown — it includes 250+ Indian cities. The <strong>jurisdiction</strong> will be auto-set based on your location, routing your complaint to the right authority.'
+            },
+            {
+                keywords: ['pdf', 'report', 'download', 'document'],
+                reply: '📄 Once your complaint is submitted, you can download a <strong>PDF report</strong> from the Track Complaints page. This serves as an official record of your grievance.'
+            },
+            {
+                keywords: ['hello', 'hi', 'hey', 'help'],
+                reply: '👋 Hello! I\'m here to help you file your complaint. Just type your question or start describing your issue in the text box below. I\'ll guide you through the process!'
+            },
+            {
+                keywords: ['thank', 'thanks'],
+                reply: '😊 You\'re welcome! If you need any more help, just ask. Ready to submit your complaint? Fill in the form below and click Submit!'
+            },
+        ];
+
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+            input.value = '';
+
+            // Show user message
+            addChatBubble('user', msg);
+
+            // Find matching AI response
+            const lower = msg.toLowerCase();
+            let reply = null;
+            for (const r of AI_RESPONSES) {
+                if (r.keywords.some(k => lower.includes(k))) {
+                    reply = r.reply;
+                    break;
+                }
+            }
+            if (!reply) {
+                reply = '🤖 I can help with questions about the complaint process! Try asking:<br>• "What details should I include?"<br>• "How does tracking work?"<br>• "Is my data secure?"<br>• "How do I upload a photo?"<br><br>Or simply fill in the form below to submit your complaint.';
+            }
+
+            // Slight delay for natural feel
+            setTimeout(() => addChatBubble('ai', reply), 400);
+        }
+
+        // ── Location Helpers ─────────────────────────────
+        function renderLocations(list) {
+            const dl = document.getElementById('location-list');
+            dl.innerHTML = '';
+            list.forEach(loc => {
+                dl.innerHTML += `<option value="${loc}">`;
+            });
+        }
+
+        function onLocationSelect(location) {
+            if (!location || !window._locationMapping) return;
+            const jurisdiction = window._locationMapping[location];
+            if (jurisdiction) {
+                document.getElementById('complaint-jurisdiction').value = jurisdiction;
+            }
+        }
+
+        function addChatBubble(type, html) {
+            const container = document.getElementById('chat-messages');
+            // Remove previous AI analysis bubbles
+            const existing = container.querySelectorAll('.chat-bubble.ai.analysis');
+            existing.forEach(e => e.remove());
+
+            const bubble = document.createElement('div');
+            bubble.className = `chat-bubble ${type}${type === 'ai' ? ' analysis' : ''}`;
+            bubble.innerHTML = html;
+            container.appendChild(bubble);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function submitComplaint(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            btn.classList.add('btn-loading');
+
+            try {
+                const payload = {
+                    text: document.getElementById('complaint-text').value,
+                    location: document.getElementById('complaint-location').value,
+                    jurisdiction: document.getElementById('complaint-jurisdiction').value
+                };
+                if (imageAnalysisData) {
+                    payload.image_hash = imageAnalysisData.image_hash;
+                }
+
+                const data = await api.post('/api/complaints', payload);
+
+                // If we have an image, attach it to the complaint
+                if (selectedImageFile && data.complaint_id) {
+                    try {
+                        const fd = new FormData();
+                        fd.append('image', selectedImageFile);
+                        await api.upload(`/api/complaints/${data.complaint_id}/attachments`, fd);
+                    } catch (imgErr) {
+                        console.warn('Image attach failed:', imgErr);
+                    }
+                }
+
+                addChatBubble('ai', `✅ <strong>Complaint #${data.complaint_id} submitted successfully!</strong><br><br>
+                    Your grievance has been recorded and will be reviewed by the appropriate authority.<br><br>
+                    You can track your complaint in the <a href="/citizen/track">Tracking</a> section.`);
+
+                showToast('Complaint submitted successfully!', 'success');
+
+                // Reset form
+                document.getElementById('complaint-form').reset();
+                removeImage();
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.classList.remove('btn-loading');
+            }
+        }
+    </script>
+</body>
+
+</html>

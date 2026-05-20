@@ -1,0 +1,190 @@
+{
+  "affected_sectors": [
+    "Water & Sanitation"
+  ],
+  "category": "Water & Sanitation",
+  "complaint_id": 64,
+  "coordination_steps": [],
+  "current_status": "submitted",
+  "pipeline": [
+    {
+      "authority": "Receiving Officer",
+      "department": "Administrative Office",
+      "estimated_hours": 2.5,
+      "forward_action": "Route complaint to Water Supply Department",
+      "forward_to": "Water Supply Department",
+      "icon": "\ud83c\udfdb\ufe0f",
+      "level": "local_officer",
+      "level_label": "Local Officer / Panchayath",
+      "phase": "intake",
+      "show_forward_button": true,
+      "status": "in_progress",
+      "step": 1,
+      "tasks": [
+        {
+          "done": false,
+          "hours": 1,
+          "task": "Receive and log citizen complaint"
+        },
+        {
+          "done": false,
+          "hours": 0.5,
+          "task": "AI-powered category classification and priority assessment"
+        },
+        {
+          "done": false,
+          "hours": 1,
+          "task": "Route complaint to primary responsible department"
+        }
+      ]
+    },
+    {
+      "authority": "Junior Engineer (Water)",
+      "department": "Water Supply Department",
+      "estimated_hours": 38,
+      "forward_action": "Forward findings and handover to Public Health Department",
+      "forward_to": "Public Health Department",
+      "icon": "\ud83d\udca7",
+      "level": "local_officer",
+      "level_label": "Local Officer / Panchayath",
+      "phase": "execution",
+      "show_forward_button": false,
+      "status": "pending",
+      "step": 2,
+      "tasks": [
+        {
+          "done": false,
+          "hours": 4,
+          "task": "Inspect reported pipeline/water source at location"
+        },
+        {
+          "done": false,
+          "hours": 2,
+          "task": "Identify root cause of supply disruption"
+        },
+        {
+          "done": false,
+          "hours": 6,
+          "task": "Deploy emergency water tanker if supply is critical"
+        },
+        {
+          "done": false,
+          "hours": 24,
+          "task": "Repair pipeline/restore water supply"
+        },
+        {
+          "done": false,
+          "hours": 2,
+          "task": "Verify water flow restoration with affected residents"
+        }
+      ]
+    },
+    {
+      "authority": "Health Inspector",
+      "department": "Public Health Department",
+      "estimated_hours": 24,
+      "forward_action": "Forward findings and handover to Sanitation Division",
+      "forward_to": "Sanitation Division",
+      "icon": "\ud83c\udfe5",
+      "level": "local_officer",
+      "level_label": "Local Officer / Panchayath",
+      "phase": "execution",
+      "show_forward_button": false,
+      "status": "pending",
+      "step": 3,
+      "tasks": [
+        {
+          "done": false,
+          "hours": 4,
+          "task": "Collect water samples for quality testing"
+        },
+        {
+          "done": false,
+          "hours": 12,
+          "task": "Test for bacterial contamination and chemical levels"
+        },
+        {
+          "done": false,
+          "hours": 2,
+          "task": "Issue health advisory if contamination detected"
+        },
+        {
+          "done": false,
+          "hours": 6,
+          "task": "Deploy medical response if residents report illness"
+        }
+      ]
+    },
+    {
+      "authority": "Sanitation Supervisor",
+      "department": "Sanitation Division",
+      "estimated_hours": 22,
+      "forward_action": "Forward for final review and archiving",
+      "forward_to": "Administrative Review",
+      "icon": "\ud83e\uddf9",
+      "level": "local_officer",
+      "level_label": "Local Officer / Panchayath",
+      "phase": "execution",
+      "show_forward_button": false,
+      "status": "pending",
+      "step": 4,
+      "tasks": [
+        {
+          "done": false,
+          "hours": 4,
+          "task": "Inspect drainage and sewage systems in the area"
+        },
+        {
+          "done": false,
+          "hours": 12,
+          "task": "Clear blockages and repair sewage overflows"
+        },
+        {
+          "done": false,
+          "hours": 6,
+          "task": "Disinfect affected public areas"
+        }
+      ]
+    },
+    {
+      "authority": "Supervising Officer",
+      "department": "Administrative Review",
+      "estimated_hours": 7,
+      "forward_to": null,
+      "icon": "\u2705",
+      "level": "district_authority",
+      "level_label": "District Authority",
+      "phase": "resolution",
+      "show_forward_button": false,
+      "status": "pending",
+      "step": 5,
+      "tasks": [
+        {
+          "done": false,
+          "hours": 4,
+          "task": "Review resolution reports from all departments"
+        },
+        {
+          "done": false,
+          "hours": 2,
+          "task": "Verify citizen satisfaction and complaint resolution"
+        },
+        {
+          "done": false,
+          "hours": 1,
+          "task": "Close complaint and archive records"
+        }
+      ]
+    }
+  ],
+  "priority": "emergency",
+  "summary": {
+    "completed_tasks": 0,
+    "estimated_days": 2.9,
+    "estimated_hours": 23.4,
+    "priority_note": "\u26a1 EMERGENCY PROTOCOL \u2014 All departments activated simultaneously. Target: 2-6 hours.",
+    "progress_percent": 0.0,
+    "total_departments": 5,
+    "total_tasks": 18
+  }
+}

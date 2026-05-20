@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolution Roadmap — CivicResolve AI</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <style>
+        /* ═══ Roadmap-specific styles ═══ */
+        .roadmap-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .roadmap-header .back-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #ccc;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .roadmap-header .back-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+
+        .roadmap-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .summary-card .sc-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .summary-card .sc-label {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 0.25rem;
+        }
+
+        /* ═══ Pipeline / flowchart ═══ */
+        .pipeline-container {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .pipeline-container::before {
+            content: '';
+            position: absolute;
+            left: 1.1rem;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, rgba(99, 102, 241, 0.5), rgba(99, 102, 241, 0.1));
+            border-radius: 4px;
+        }
+
+        .pipeline-step {
+            position: relative;
+            margin-bottom: 1.5rem;
+            animation: fadeSlideIn 0.4s ease forwards;
+            opacity: 0;
+        }
+
+        .pipeline-step:nth-child(1) {
+            animation-delay: 0.05s;
+        }
+
+        .pipeline-step:nth-child(2) {
+            animation-delay: 0.12s;
+        }
+
+        .pipeline-step:nth-child(3) {
+            animation-delay: 0.19s;
+        }
+
+        .pipeline-step:nth-child(4) {
+            animation-delay: 0.26s;
+        }
+
+        .pipeline-step:nth-child(5) {
+            animation-delay: 0.33s;
+        }
+
+        .pipeline-step:nth-child(6) {
+            animation-delay: 0.40s;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-node {
+            position: absolute;
+            left: -1.95rem;
+            top: 1rem;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            z-index: 2;
+            border: 2px solid;
+            transition: transform 0.2s;
+        }
+
+        .step-node.completed {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: #10b981;
+            color: #10b981;
+        }
+
+        .step-node.in_progress {
+            background: rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
+            color: #6366f1;
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.4);
+            animation: pulse-ring 2s infinite;
+        }
+
+        .step-node.pending {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #888;
+        }
+
+        @keyframes pulse-ring {
+
+            0%,
+            100% {
+                box-shadow: 0 0 8px rgba(99, 102, 241, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 18px rgba(99, 102, 241, 0.6);
+            }
+        }
+
+        .step-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .step-card:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateX(4px);
+        }
+
+        .step-card.active-step {
+            border-color: rgba(99, 102, 241, 0.4);
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .step-card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-icon {
+            font-size: 1.3rem;
+        }
+
+        .step-dept {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #e0e0e0;
+        }
+
+        .step-status-badge {
+            margin-left: auto;
+            padding: 0.15rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .step-status-badge.completed {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .step-status-badge.in_progress {
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+        }
+
+        .step-status-badge.pending {
+            background: rgba(255, 255, 255, 0.06);
+            color: #888;
+        }
+
+        .step-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            color: #999;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-tasks {
+            display: none;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .step-card.expanded .step-tasks {
+            display: block;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.4rem 0;
+            font-size: 0.82rem;
+            color: #ccc;
+        }
+
+        .task-check {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+        }
+
+        .task-check.done {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: #10b981;
+            color: #10b981;
+            font-size: 0.6rem;
+        }
+
+        .task-hours {
+            margin-left: auto;
+            color: #777;
+            font-size: 0.7rem;
+            white-space: nowrap;
+        }
+
+        .step-forward {
+            margin-top: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 8px;
+            font-size: 0.72rem;
+            color: #818cf8;
+        }
+
+        /* ═══ Progress bar in summary ═══ */
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.8s ease;
+            background: linear-gradient(90deg, #6366f1, #10b981);
+        }
+
+        /* ═══ Risk / Predictions Panel ═══ */
+        .risk-panel {
+            margin-top: 2rem;
+        }
+
+        .risk-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .risk-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .risk-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .risk-card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .risk-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #e0e0e0;
+        }
+
+        .risk-score-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .risk-score-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+
+        .risk-score-fill.critical {
+            background: linear-gradient(90deg, #ef4444, #f97316);
+        }
+
+        .risk-score-fill.high {
+            background: linear-gradient(90deg, #f97316, #eab308);
+        }
+
+        .risk-score-fill.medium {
+            background: linear-gradient(90deg, #eab308, #84cc16);
+        }
+
+        .risk-score-fill.low {
+            background: linear-gradient(90deg, #84cc16, #10b981);
+        }
+
+        .risk-score-fill.none {
+            background: #374151;
+        }
+
+        .risk-score-text {
+            font-size: 0.72rem;
+            color: #aaa;
+        }
+
+        .risk-severity {
+            padding: 0.1rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-left: auto;
+        }
+
+        .risk-severity.critical {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        .risk-severity.high {
+            background: rgba(249, 115, 22, 0.2);
+            color: #fb923c;
+        }
+
+        .risk-severity.medium {
+            background: rgba(234, 179, 8, 0.2);
+            color: #facc15;
+        }
+
+        .risk-severity.low {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        .risk-severity.none {
+            background: rgba(255, 255, 255, 0.06);
+            color: #888;
+        }
+
+        /* ═══ Cascade chain ═══ */
+        .cascade-chain {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .cascade-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: 10px;
+            padding: 0.5rem 0.8rem;
+            font-size: 0.78rem;
+            color: #f0a0a0;
+        }
+
+        .cascade-arrow {
+            color: #ef4444;
+            font-weight: 700;
+        }
+
+        /* ═══ Timeline ═══ */
+        .timeline-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .timeline-point {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 0.8rem;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+
+        .timeline-point:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .tp-icon {
+            font-size: 1.2rem;
+        }
+
+        .tp-label {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 0.2rem;
+        }
+
+        .tp-score {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-top: 0.3rem;
+        }
+
+        .tp-score.critical {
+            color: #f87171;
+        }
+
+        .tp-score.high {
+            color: #fb923c;
+        }
+
+        .tp-score.medium {
+            color: #facc15;
+        }
+
+        .tp-score.low {
+            color: #34d399;
+        }
+
+        .tp-score.none {
+            color: #666;
+        }
+
+        /* ═══ Warnings ═══ */
+        .warning-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .warning-item {
+            background: rgba(239, 68, 68, 0.06);
+            border: 1px solid rgba(239, 68, 68, 0.12);
+            border-radius: 10px;
+            padding: 0.7rem 1rem;
+            font-size: 0.8rem;
+            color: #ddd;
+            line-height: 1.5;
+        }
+
+        .warning-item.safe {
+            background: rgba(16, 185, 129, 0.06);
+            border-color: rgba(16, 185, 129, 0.12);
+        }
+
+        /* ═══ Section headings ═══ */
+        .section-heading {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e0e0e0;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-heading .sh-icon {
+            font-size: 1.2rem;
+        }
+
+        /* ═══ Complaint selector at top ═══ */
+        .complaint-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .complaint-selector select {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e0e0e0;
+            padding: 0.5rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            min-width: 300px;
+        }
+
+        .complaint-selector select option {
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+
+        .overall-risk-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .overall-risk-badge.critical {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        .overall-risk-badge.high {
+            background: rgba(249, 115, 22, 0.2);
+            color: #fb923c;
+        }
+
+        .overall-risk-badge.medium {
+            background: rgba(234, 179, 8, 0.2);
+            color: #facc15;
+        }
+
+        .overall-risk-badge.low {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        .overall-risk-badge.none {
+            background: rgba(255, 255, 255, 0.06);
+            color: #888;
+        }
+
+        .tab-bar {
+            display: flex;
+            gap: 0.25rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 0;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #888;
+            padding: 0.6rem 1.2rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: #ccc;
+        }
+
+        .tab-btn.active {
+            color: #818cf8;
+            border-bottom-color: #6366f1;
+        }
+
+        /* ═══ Responsive ═══ */
+        @media (max-width: 768px) {
+            .roadmap-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .risk-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .timeline-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .complaint-selector select {
+                min-width: 200px;
+            }
+        }
+
+        <style><head><body><button class="mobile-toggle" id="mobile-toggle">☰</button><div class="app-layout"><aside class="sidebar"><div class="sidebar-logo"><div class="s-icon">🏛️</div><div><h2>CivicResolve</h2><span>Resolution Roadmap</span><div><div><nav class="sidebar-nav"><div class="nav-section-label">Navigation</div><a class="nav-item" href="#" onclick="goBack()"><span class="nav-icon">◀</span>Back to Dashboard</a><div class="nav-section-label">Roadmap</div><a class="nav-item active" href="#" onclick="switchTab('roadmap')"><span class="nav-icon">🗺️</span>Resolution Pipeline</a><a class="nav-item" href="#" onclick="switchTab('predictions')"><span class="nav-icon">📊</span>Predictive Analysis</a><a class="nav-item" href="/about"><span class="nav-icon">ℹ️</span>About Model</a><div class="nav-section-label">Account</div><a class="nav-item" onclick="logout()"><span class="nav-icon">🚪</span>Sign Out</a></nav><div class="sidebar-footer"><div class="user-info"><div class="user-avatar" id="sidebar-user-avatar">O</div><div class="user-details"><div class="name" id="sidebar-user-name">Officer</div><div class="role" id="sidebar-user-role">Authority</div><div><div><div></aside><main class="main-content"><div class="page-header"><div><h1>🗺️ Resolution Roadmap</h1><p class="subtitle">Step-by-step resolution pipeline & predictive risk analysis</p><div><div class="header-actions"><button class="btn btn-outline btn-sm" onclick="goBack()">◀ Back</button><button class="btn btn-outline btn-sm" onclick="loadRoadmap()">↻ Refresh</button><div><div>< !-- Complaint Selector --><div class="complaint-selector"><label style="color:#999; font-size:0.85rem;">Complaint:</label><select id="complaint-select" onchange="onComplaintChange()"><option value="">— Loading complaints —</option></select><span id="complaint-priority-badge"></span><span id="complaint-status-badge"></span><div>< !-- Tabs --><div class="tab-bar"><button class="tab-btn active" onclick="switchTab('roadmap')">🗺️ Resolution Pipeline</button><button class="tab-btn" onclick="switchTab('predictions')">📊 Predictive Analysis</button><div>< !-- ═══ Tab: Roadmap ═══ --><div id="tab-roadmap"><div id="roadmap-summary" class="roadmap-summary"></div><div class="section-heading"><span class="sh-icon">🏢</span>Department Pipeline</div><div id="pipeline-container" class="pipeline-container"><div class="loading-spinner"><div class="spinner"></div><div><div><div>< !-- ═══ Tab: Predictions ═══ --><div id="tab-predictions" style="display:none"><div id="prediction-overall" style="margin-bottom:1.5rem"></div><div class="section-heading"><span class="sh-icon">âš ï¸</span>Risk Scores</div><div id="risk-grid" class="risk-grid"></div><div class="section-heading"><span class="sh-icon">🔗</span>Cascade Chain</div><div id="cascade-chain" class="cascade-chain"></div><div class="section-heading"><span class="sh-icon">📅</span>Risk Escalation Timeline</div><div id="risk-timeline" class="timeline-container"></div><div class="section-heading"><span class="sh-icon">🚨</span>Actionable Warnings</div><div id="warnings-list" class="warning-list"></div><div></main><div><script src="/static/js/utils.js"></script><script>let allComplaints=[];
+        let currentComplaintId=null;
+
+        document.addEventListener('DOMContentLoaded', ()=> {
+                if ( !requireAuth()) return;
+                initSidebar(getUser());
+
+                // Read complaint_id from URL query param
+                const params=new URLSearchParams(window.location.search);
+                const qid=params.get('id');
+                if (qid) currentComplaintId=parseInt(qid);
+
+                loadComplaints();
+            });
+
+        // ──â”€ Back navigation ─────────â”€
+        function goBack() {
+            const user=getUser();
+
+            if ( !user) {
+                window.location.href='/';
+                return;
+            }
+
+            const routes= {
+                local_officer: '/dashboard/local',
+                    district_authority: '/dashboard/district',
+                    state_department: '/dashboard/state',
+                    central_oversight: '/dashboard/central',
+                    system_admin: '/dashboard/admin',
+                    citizen: '/citizen/track'
+            }
+
+            ;
+            window.location.href=routes[user.role] || '/';
+        }
+
+        // ──â”€ Tab switching ───────────â”€
+        function switchTab(tab) {
+            document.getElementById('tab-roadmap').style.display=tab==='roadmap' ? '': 'none';
+            document.getElementById('tab-predictions').style.display=tab==='predictions' ? '': 'none';
+            document.querySelectorAll('.tab-btn').forEach(b=> b.classList.remove('active'));
+
+            document.querySelectorAll('.tab-btn').forEach(b=> {
+                    if ((tab==='roadmap' && b.textContent.includes('Pipeline')) || (tab==='predictions' && b.textContent.includes('Predictive'))) {
+                        b.classList.add('active');
+                    }
+                });
+
+            document.querySelectorAll('.sidebar-nav .nav-item').forEach(n=> {
+                    n.classList.remove('active');
+
+                    if ((tab==='roadmap' && n.textContent.includes('Pipeline')) || (tab==='predictions' && n.textContent.includes('Predictive'))) {
+                        n.classList.add('active');
+                    }
+                });
+        }
+
+        // ──â”€ Load complaints list ─────
+        async function loadComplaints() {
+            try {
+                const data=await api.get('/api/complaints');
+                allComplaints=data.complaints || [];
+                const sel=document.getElementById('complaint-select');
+
+                if ( !allComplaints.length) {
+                    sel.innerHTML='<option value="">No complaints found</option>';
+                    return;
+                }
+
+                sel.innerHTML=allComplaints.map(c=> `<option value="${c.id}"$ {
+                        c.id===currentComplaintId ? 'selected' : ''
+                    }
+
+                    > #CR-$ {
+                        String(c.id).padStart(5, '0')
+                    }
+
+                    🔗 $ {
+                        (c.text || '').substring(0, 60)
+                    }
+
+                    â€¦ [$ {
+                        c.category || '🔗'
+                    }
+
+                    ] </option>`).join('');
+
+                if ( !currentComplaintId && allComplaints.length) {
+                    currentComplaintId=allComplaints[0].id;
+                }
+
+                loadRoadmap();
+            }
+
+            catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        function onComplaintChange() {
+            const sel=document.getElementById('complaint-select');
+            currentComplaintId=parseInt(sel.value);
+            // Update URL without reloading
+            const url=new URL(window.location);
+            url.searchParams.set('id', currentComplaintId);
+            history.replaceState(null, '', url);
+            loadRoadmap();
+        }
+
+        // ──â”€ Load roadmap + predictions ──────────────────────────
+        async function loadRoadmap() {
+            if ( !currentComplaintId) return;
+
+            const complaint=allComplaints.find(c=> c.id===currentComplaintId);
+
+            if (complaint) {
+                document.getElementById('complaint-priority-badge').innerHTML=priorityBadge(complaint.priority);
+                document.getElementById('complaint-status-badge').innerHTML=statusBadge(complaint.status);
+            }
+
+            // Load both in parallel
+            try {
+
+                const [roadmap,
+                predictions]=await Promise.all([ api.get(`/api/complaints/$ {
+                            currentComplaintId
+                        }
+
+                        /roadmap`),
+                    api.get(`/api/complaints/$ {
+                            currentComplaintId
+                        }
+
+                        /predictions`)]);
+                renderRoadmap(roadmap);
+                renderPredictions(predictions);
+            }
+
+            catch (err) {
+                showToast('Failed to load roadmap: ' + err.message, 'error');
+            }
+        }
+
+        // ═════════════════════════════════════════════════════════â•â•
+        //  RENDER ROADMAP
+        // ═════════════════════════════════════════════════════════â•â•
+
+        function renderRoadmap(rm) {
+
+            // Summary cards
+            const summary=rm.summary || {}
+
+            ;
+
+            document.getElementById('roadmap-summary').innerHTML=` <div class="summary-card"><div class="sc-value">$ {
+                summary.total_departments || 0
+            }
+
+            </div><div class="sc-label">Departments</div><div><div class="summary-card"><div class="sc-value">$ {
+                summary.total_tasks || 0
+            }
+
+            </div><div class="sc-label">Total Tasks</div><div><div class="summary-card"><div class="sc-value">$ {
+                summary.completed_tasks || 0
+            }
+
+            /$ {
+                summary.total_tasks || 0
+            }
+
+            </div><div class="sc-label">Completed</div><div class="progress-bar-container"><div class="progress-bar-fill" style="width:${summary.progress_percent || 0}%"></div><div><div><div class="summary-card"><div class="sc-value">$ {
+                summary.estimated_days || '—'
+            }
+
+            d</div><div class="sc-label">Est. Duration</div><div><div class="summary-card" style="grid-column: span 2"><div class="sc-label" style="text-align:left; font-size:0.78rem; color:#bbb;">$ {
+                summary.priority_note || ''
+            }
+
+            </div><div>`;
+
+            // Pipeline steps
+            const container=document.getElementById('pipeline-container');
+            const pipeline=rm.pipeline || [];
+
+            if ( !pipeline.length) {
+                container.innerHTML='<div class="empty-state"><h3>No roadmap data</h3></div>';
+                return;
+            }
+
+            container.innerHTML=pipeline.map((step, i)=> ` <div class="pipeline-step" > <div class="step-node ${step.status}" >$ {
+                    step.status==='completed' ? 'âœ“' : step.step
+                }
+
+                </div> <div class="step-card ${step.status === 'in_progress' ? 'active-step' : ''}" onclick="toggleStep(this)" > <div class="step-card-header" > <span class="step-icon" >$ {
+                    step.icon || '🏛️'
+                }
+
+                </span> <span class="step-dept" >$ {
+                    step.department
+                }
+
+                </span> <span class="step-status-badge ${step.status}" >$ {
+                    (step.status || '').replace(/_/g, ' ')
+                }
+
+                </span> <div> <div class="step-meta" > <span>👤 $ {
+                    step.authority
+                }
+
+                </span> <span>ðŸ·ï¸ $ {
+                    step.level_label || step.level
+                }
+
+                </span> <span>â±ï¸ ~$ {
+                    step.estimated_hours || 0
+                }
+
+                h</span> <div> <div class="step-tasks" > $ {
+                    (step.tasks || []).map(t=> ` <div class="task-item" > <div class="task-check ${t.done ? 'done' : ''}" >$ {
+                            t.done ? 'âœ“' : ''
+                        }
+
+                        </div> <span>$ {
+                            t.task
+                        }
+
+                        </span> <span class="task-hours" >$ {
+                            t.hours
+                        }
+
+                        h</span> <div>).join('');
+
+                    $ {
+                        step.show_forward_button && step.forward_to ? ` <div class="step-forward" style="padding:0; background:transparent; border:none; margin-top:0.8rem;" > <button class="btn btn-primary btn-sm" style="width:100%; padding:0.5rem;" onclick="event.stopPropagation(); forwardComplaint(${currentComplaintId})" > 🚀 $ {
+                            step.forward_action || 'Forward to ' + step.forward_to
+                        }
+
+                        </button> <div> ` : (step.phase==='resolution' && step.status==='in_progress' ? ` <div class="step-forward" style="padding:0; background:transparent; border:none; margin-top:0.8rem;" > <button class="btn btn-success btn-sm" style="width:100%; padding:0.5rem; background: #10b981; border-color: #10b981; color: white;" onclick="event.stopPropagation(); resolveComplaint(${currentComplaintId})" > ✅ Mark as Resolved </button> <div> ` : (step.forward_to ? ` <div class="step-forward" > âžœ $ {
+                                    step.forward_action || 'Forward to ' + step.forward_to
+                                }
+
+                                <div> ` : ''))
+                    }
+
+                    <div> <div> <div>).join('');
+
+                // Auto-expand the in_progress step
+                const activeCard=container.querySelector('.active-step');
+                if (activeCard) activeCard.classList.add('expanded');
+            }
+
+            function toggleStep(el) {
+                el.classList.toggle('expanded');
+            }
+
+            // ═════════════════════════════════════════════════════════â•â•
+            //  RENDER PREDICTIONS
+            // ═════════════════════════════════════════════════════════â•â•
+
+            function renderPredictions(pred) {
+
+                // Overall risk
+                document.getElementById('prediction-overall').innerHTML=` <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;"><span class="overall-risk-badge ${pred.overall_risk_level || 'none'}">Overall Risk: $ {
+                    (pred.overall_risk_level || 'none').toUpperCase()
+                }
+
+                </span><span style="color:#999; font-size:0.8rem;">Score: $ {
+                    Math.round((pred.overall_risk_score || 0) * 100)
+                }
+
+                % &nbsp;
+                |&nbsp;
+
+                Elapsed: $ {
+                    pred.elapsed_weeks || 0
+                }
+
+                weeks </span><div>`;
+
+                // Risk score cards
+                const riskScores=pred.risk_scores || {}
+
+                ;
+                const riskGrid=document.getElementById('risk-grid');
+                const riskKeys=Object.keys(riskScores);
+
+                if ( !riskKeys.length) {
+                    riskGrid.innerHTML='<p style="color:#888; font-size:0.85rem;">No active risks for this complaint.</p>';
+                }
+
+                else {
+                    riskGrid.innerHTML=riskKeys.map(rid=> {
+                            const r=riskScores[rid];
+                            return;
+
+                            <div class="risk-card" > <div class="risk-card-header" > <span>$ {
+                                r.icon
+                            }
+
+                            </span> <span class="risk-label" >$ {
+                                r.label
+                            }
+
+                            </span> <span class="risk-severity ${r.severity}" >$ {
+                                r.severity
+                            }
+
+                            </span> <div> <div class="risk-score-bar" > <div class="risk-score-fill ${r.severity}" style="width:${Math.round(r.score * 100)}%" ></div> <div> <div class="risk-score-text" >$ {
+                                Math.round(r.score * 100)
+                            }
+
+                            % — $ {
+                                r.description
+                            }
+
+                            </div> $ {
+                                r.is_cascade ? '<div style="font-size:0.65rem; color:#fb923c; margin-top:0.3rem;">🔗 Cascaded from another risk</div>' : ''
+                            }
+
+                            <div> `;
+                        ).join('');
+                    }
+
+                    // Cascade events
+                    const cascadeEl=document.getElementById('cascade-chain');
+                    const cascades=pred.cascade_events || [];
+
+                    if ( !cascades.length) {
+                        cascadeEl.innerHTML='<p style="color:#888; font-size:0.8rem;">No cascade risks detected.</p>';
+                    }
+
+                    else {
+                        cascadeEl.innerHTML=cascades.map(ce=> ` <div class="cascade-item" > $ {
+                                ce.trigger_icon
+                            }
+
+                            $ {
+                                ce.trigger
+                            }
+
+                            <span class="cascade-arrow" >→</span> $ {
+                                ce.causes_icon
+                            }
+
+                            $ {
+                                ce.causes
+                            }
+
+                            <span style="color:#888; font-size:0.7rem;" >($ {
+                                    ce.probability
+                                }
+
+                                %, ~$ {
+                                    ce.delay_weeks
+                                }
+
+                                wk)</span> <div>).join('');
+                    }
+
+                    /* ═══ Timeline ═══ */
+                    const timeline=pred.timeline || [];
+                    const timeEl=document.getElementById('risk-timeline');
+
+                    if ( !timeline.length) {
+                        timeEl.innerHTML='<p style="color:#888; font-size:0.8rem;">No timeline data.</p>';
+                    }
+
+                    else {
+                        timeEl.innerHTML=timeline.map(tp=> ` <div class="timeline-point" > <div class="tp-icon" >$ {
+                                tp.icon
+                            }
+
+                            </div> <div class="tp-label" >$ {
+                                tp.label
+                            }
+
+                            </div> <div class="tp-score ${tp.overall_severity}" >$ {
+                                Math.round(tp.overall_score * 100)
+                            }
+
+                            %</div> <span class="risk-severity ${tp.overall_severity}" style="margin-top:0.3rem; display:inline-block;" > $ {
+                                tp.overall_severity
+                            }
+
+                            </span> <div>).join('');
+                    }
+
+                    /* ═══ Warnings ═══ */
+                    const warningsEl=document.getElementById('warnings-list');
+                    const warnings=pred.warnings || [];
+
+                    if ( !warnings.length) {
+                        warningsEl.innerHTML='<p style="color:#888;">No warnings.</p>';
+                    }
+
+                    else {
+                        warningsEl.innerHTML=warnings.map(w=> ` <div class="warning-item ${w.startsWith('📋') || w.startsWith('✅') ? 'safe' : ''}" >$ {
+                                w
+                            }
+
+                            </div>).join('');
+                    }
+                }
+
+                // ═════════════════════════════════════════════════════════â•â•
+                //  FORWARD ACTION
+                // ═════════════════════════════════════════════════════════â•â•
+                async function forwardComplaint(id) {
+                    try {
+                        const btn=document.querySelector('.active-step .step-forward button');
+                        if (btn) btn.innerHTML='<span class="spinner" style="width:14px;height:14px;display:inline-block;border-width:2px;vertical-align:middle;margin-right:8px;"></span> Forwarding...';
+
+                        await api.put(`/api/complaints/$ {
+                                id
+                            }
+
+                            /forward`, {});
+                    showToast('Complaint successfully forwarded to the next department.', 'success');
+                    loadRoadmap(); // Refresh to see next step
+                }
+
+                catch (err) {
+                    showToast('Failed to forward complaint: ' + err.message, 'error');
+                    loadRoadmap();
+                }
+            }
+
+            // ═════════════════════════════════════════════════════════â•â•
+            //  RESOLVE ACTION
+            // ═════════════════════════════════════════════════════════â•â•
+            async function resolveComplaint(id) {
+                try {
+                    const btn=document.querySelector('.active-step .step-forward button');
+                    if (btn) btn.innerHTML='<span class="spinner" style="width:14px;height:14px;display:inline-block;border-width:2px;vertical-align:middle;margin-right:8px;"></span> Resolving...';
+
+                    await api.put(`/api/complaints/$ {
+                            id
+                        }
+
+                        /status`, {
+                        status: 'resolved', resolution_notes: 'Resolved by administrative review via tracking pipeline.'
+                    });
+                showToast('Complaint successfully marked as resolved.', 'success');
+                loadRoadmap(); // Refresh to see next step
+            }
+
+            catch (err) {
+                showToast('Failed to resolve complaint: ' + err.message, 'error');
+                loadRoadmap();
+            }
+        }
+
+        <script><body></html>
